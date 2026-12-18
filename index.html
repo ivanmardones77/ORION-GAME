@@ -3030,7 +3030,13 @@ function v147Shake(dt){V147.t+=dt;V147.trauma=Math.max(0,V147.trauma-dt*1.7);
  if(large&&mode==='play'&&!(typeof isCityActive==='function'&&isCityActive()))v147Kick(.045,.28);return o;};}
 {const _d=damagePlayer;damagePlayer=function(force){const before=(s.health||0)+(s.shield||0);const o=_d.apply(this,arguments);
  if((s.health||0)+(s.shield||0)<before)v147Kick(.085,.7);return o;};}
+V147.fgIm=new Image();V147.fgIm.src='assets/v147/fg-city.webp';
 function v147Fg(c,w,dist){
+ const fi=V147.fgIm;
+ if(fi&&fi.naturalWidth){const fw=Math.max(W*1.25,900),fh=fw*fi.naturalHeight/fi.naturalWidth,fy=H-fh*.96,fo=(dist*1.2)%(fw*2);
+  for(let i=-1;i<4;i++){const x=-fo+i*fw;if(x>W||x+fw<0)continue;
+   if(((i%2)+2)%2){ctx.save();ctx.translate(x+fw,0);ctx.scale(-1,1);ctx.drawImage(fi,0,fy,fw+.5,fh);ctx.restore();}else ctx.drawImage(fi,x,fy,fw+.5,fh);}
+  return;}
  const cut=.72,sy=H*cut,sh=H-sy,dy=sy+H*.035,off=(dist*1.15)%(w*2);
  for(let i=-1;i<4;i++){const x=-off+i*w;if(x>W||x+w<0)continue;
   if(((i%2)+2)%2){ctx.save();ctx.translate(x+w,0);ctx.scale(-1,1);ctx.drawImage(c,0,sy,w,sh,0,dy,w+.5,sh);ctx.restore();}
@@ -3045,6 +3051,11 @@ function v147Outline(name,im){
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
   for(let a=0;a<12;a++){const q=a/12*Math.PI*2;g.drawImage(t,Math.round(Math.cos(q)*r),Math.round(Math.sin(q)*r));}
   g.drawImage(im,0,0);c.naturalWidth=w;c.naturalHeight=h;c.complete=true;c.decode=()=>Promise.resolve();return c;}catch(e){return im;}}
+/* mecha enemigo del horizontal: 8 cuadros (flotar 4, disparo 2, impacto 2) en vez de 4 poses casi iguales */
+V147.mech=[];for(let i=0;i<8;i++){const im=new Image();im.onload=()=>{V147.mech[i]=v147Outline('enemy-mecha-a',im);};im.src='assets/v147/emecha-'+i+'.webp';}
+function v147Anim(name,x){if(typeof name!=='string'||name.indexOf('enemy-mecha-')!==0)return null;const m=V147.mech,t=performance.now()/1000+(x||0)*.0137;let f;
+ if(name==='enemy-mecha-attack')f=4+(Math.floor(t*11)%2);else if(name==='enemy-mecha-damaged')f=6+(Math.floor(t*13)%2);else f=[0,1,2,3,2,1][Math.floor(t*7.5)%6];
+ return m[f]||null;}
 function v147CityBg(h,scroll){
  const im=v72Images['city-bg'];if(!im||!im.naturalWidth)return;
  const k=Math.max(W/im.naturalWidth,H/im.naturalHeight)*1.06,w=im.naturalWidth*k,hh=im.naturalHeight*k,y0=(H-hh)/2;
@@ -9017,7 +9028,7 @@ function v98Snap(v){const s=(typeof scale==='number'&&scale>0)?scale:1;
 function v98Draw(name,x,y,o){
   o=o||{};if(name==='engine-flame'){const seq=[1,2,3,2],n='v114-thruster-'+seq[Math.floor(V97.t*18)%4];if(V98.imgs[n])name=n;}
   const meta=V98_ASSETS[name];if(!meta)return false;
-  const im=V98.imgs[name];
+  const im=v147Anim(name,x)||V98.imgs[name];
   if(!im||!im.naturalWidth)return false; /* sin fallback a arte roto */
   const visW=meta[1],visH=meta[2],pad=meta[3];
   const k=o.h?o.h/visH:(o.w||64)/visW;
@@ -22319,7 +22330,7 @@ function v119RenderMenu(){const host=document.getElementById('v119Menu');if(!hos
   +'<button type="button" data-p="sel"><strong>Misiones</strong><small>'+done+' de 7 completadas · práctica libre</small></button>'
   +'<button type="button" data-p="arc"><strong>Arcade</strong><small>Campaña clásica, supervivencia y retos</small></button>'
   +'<button type="button" data-a="pilot"'+(p.points?' class="note"':'')+'><strong>Piloto · Nivel '+p.level+'</strong><small>'+(p.points?p.points+(p.points===1?' punto':' puntos')+' de talento por asignar':'Talentos y vínculos')+'</small></button></nav>'
-  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V147</span></footer>';
+  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V148</span></footer>';
  else if(v119Page==='sel')body=back+'<h2>Misiones</h2><p class="lead">Practica cualquiera sin mover la campaña. La historia avanza desde la base Céfiro.</p><div class="v119Grid">'
   +V119_SEL.map(q=>{const m=V119_MISSIONS[q.m],st=m.done(r)?'Completada':m.open(r)?'Disponible':'Pendiente en la historia';
    return'<article class="'+(m.done(r)?'done':'')+'"><i class="'+(q.top?'face':'')+'" style="background-image:url('+q.img()+')"></i><div><p><b>'+m.n+'</b> '+st+'</p><h3>'+m.title+'</h3><div>'
@@ -24100,4 +24111,10 @@ html body.v94-horiz #pad .bs .b:active,html body.v94-horiz #pad .bs .b.down,html
   if(!(tut&&tut._v147&&ov&&ov._v147))setTimeout(wire,500);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();
-</script></body></html>
+</script><style id="v147Art">
+html body .v119Logo h1{background:url(assets/v147/orion-logo.webp) left center/contain no-repeat!important;-webkit-text-fill-color:transparent!important;color:transparent!important;-webkit-text-stroke:0!important;
+ filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(87,217,255,.18))!important;width:min(640px,58vw);aspect-ratio:1200/358;font-size:0!important;line-height:0!important;margin:6px 0 0!important}
+html body #ldr .go h2{-webkit-text-fill-color:transparent!important;color:transparent!important;-webkit-text-stroke:0!important;background:none!important;filter:none!important;font-size:0!important;line-height:0!important}
+html body #ldr .go h2::after{content:"";display:block;width:min(560px,70vw);aspect-ratio:1200/358;margin:6px auto 0;background:url(assets/v147/orion-logo.webp) center/contain no-repeat;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(87,217,255,.2))}
+html body #ldr .go h2 small{font-size:clamp(12px,1.5vw,18px)!important;line-height:1!important}
+</style></body></html>
