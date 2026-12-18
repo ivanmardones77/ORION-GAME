@@ -20737,7 +20737,9 @@ window.__orionPauseAll=function(){
  try{if(V121.run&&!V121.run.paused&&!V121.run.over)v121Pause();}catch(e){}
  try{if(V122.run&&!V122.run.paused&&!V122.run.over)v122Pause();}catch(e){}
  try{if(V129.run&&!V129.run.paused&&!V129.run.over)v129Pause();}catch(e){}
- try{if(window.V151&&window.V151.pause)window.V151.pause();}catch(e){}};
+ try{if(window.V151&&window.V151.pause)window.V151.pause();}catch(e){}
+ try{if(window.V157&&window.V157.pause)window.V157.pause();}catch(e){}
+ try{if(window.V158&&window.V158.pause)window.V158.pause();}catch(e){}};
 window.__V154T={unit:()=>({W,H,dpr:devicePixelRatio,cvw:cv.width,cvcss:cv.clientWidth,K:window.__orionK,mode})};
 
 /* --- hub: la Mision 07 deja de ser un candado --- */
@@ -22367,12 +22369,12 @@ if(window.__ORION_DEV__)setTimeout(()=>Object.assign(window.CosmicTest.v119Dev,{
 
 /* ===== V119 MENU: historia primero, pruebas ordenadas ===== */
 const V119_SEL=[
- {m:0,img:()=>V73_ASSETS['cine-cruiser'],hub:1},
+ {m:0,img:()=>V73_ASSETS['cine-cruiser'],go:[['Practicar',()=>window.__v158Prac01()]]},
  {m:1,img:()=>V93_ASSETS.bg,go:[['Practicar','v93DirectBtn']]},
- {m:2,img:()=>V73_ASSETS['cine-city'],go:[['Practicar','v100DirectBtn']]},
+ {m:2,img:()=>V73_ASSETS['cine-city'],go:[['Practicar','v100DirectBtn'],['03B Cañón de Neo Alba',()=>window.__v157Launch('mission03b',true)]]},
  {m:3,img:()=>V102_ASSETS['bg-muelle'],go:[['04A Sigilo','v102DirectBtn'],['04B Conducto','v106Direct-duct'],['04B Hangar','v106Direct-hangar'],['04C Fuga Neo Tokio',()=>v145Launch(true)]]},
  {m:4,img:()=>V107_ART.highway,go:[['Escoltar','v107Direct-escort'],['Interceptar','v107Direct-intercept'],['Avenida en tanque',()=>v121Launch()]]},
- {m:5,img:()=>V73_ASSETS['cine-leviathan'],go:[['Nave médica','v114Direct-medical'],['Nave de mando','v114Direct-command']]},
+ {m:5,img:()=>V73_ASSETS['cine-leviathan'],go:[['Nave médica','v114Direct-medical'],['Nave de mando','v114Direct-command'],['06B Más allá del cielo',()=>window.__v157Launch('mission06b',true)]]},
  {m:6,img:()=>V71_ASSETS['ace-portrait'],top:1,go:[['Practicar',()=>v119dLaunch(true)]]}];
 function v119CloseMenus(){for(const id of ['v119Pilot','v119Result']){const e=document.getElementById(id);if(e)e.hidden=true;}}
 function v119Next(){const r=v91EnsureSave();return V119_MISSIONS.find(m=>m.open(r)&&!m.done(r));}
@@ -22386,7 +22388,7 @@ function v119RenderMenu(){const host=document.getElementById('v119Menu');if(!hos
   +'<button type="button" data-p="sel"><strong>Misiones</strong><small>'+done+' de 7 completadas · práctica libre</small></button>'
   +'<button type="button" data-p="arc"><strong>Arcade</strong><small>Campaña clásica, supervivencia y retos</small></button>'
   +'<button type="button" data-a="pilot"'+(p.points?' class="note"':'')+'><strong>Piloto · Nivel '+p.level+'</strong><small>'+(p.points?p.points+(p.points===1?' punto':' puntos')+' de talento por asignar':'Talentos y vínculos')+'</small></button></nav>'
-  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V155</span></footer>';
+  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V158</span></footer>';
  else if(v119Page==='sel')body=back+'<h2>Misiones</h2><p class="lead">Practica cualquiera sin mover la campaña. La historia avanza desde la base Céfiro.</p><div class="v119Grid">'
   +V119_SEL.map(q=>{const m=V119_MISSIONS[q.m],st=m.done(r)?'Completada':m.open(r)?'Disponible':'Pendiente en la historia';
    return'<article class="'+(m.done(r)?'done':'')+'"><i class="'+(q.top?'face':'')+'" style="background-image:url('+q.img()+')"></i><div><p><b>'+m.n+'</b> '+st+'</p><h3>'+m.title+'</h3><div>'
@@ -22510,6 +22512,50 @@ addEventListener('message',e=>{
  else if(d.ntr==='quit'){v145Save(false,d.data);v145Close();}
  else if(d.ntr==='close')v145Close();});
 window.V145=V145;window.v145Launch=v145Launch;window.v145Open05=v145Open05;window.v145S=v145S;window.v91EnsureSaveX=v91EnsureSave;window.v91SaveX=v91Save;window.v119NextX=()=>v119Next();window.v91OpenHubX=v91OpenHub;window.v91RoomActionsX=()=>v91RoomActions();
+
+/* ===== V157/V158 · misiones opcionales 03B y 06B + práctica de todas las misiones desde el menú Misiones ===== */
+function v157St(r,k){return r[k]||(r[k]={completions:0,failures:0,bestScore:0,bestKills:0});}
+const V157_OPT={
+ mission03b:{mod:'V157',need:r=>r.mission03&&r.mission03.completions>0,label:'▶ 03B · Cañón de Neo Alba',sub:'Opcional · persecución en vóxeles sobre la ciudad',title:'Misión 03B · Cañón de Neo Alba',
+  first:300,rep:90,xp:[200,90],who:'mara',win:'Transmisor abatido sobre Neo Alba. El Coro se queda sin voz en la ciudad.',lose:'Nos retiramos del cañón. Vuelve cuando quieras.',log:'Cañón de Neo Alba'},
+ mission06b:{mod:'V158',need:r=>r.mission06&&r.mission06.completions>0,label:'▶ 06B · Más allá del cielo',sub:'Opcional · del mar a la órbita, rumbo a la flota',title:'Misión 06B · Más allá del cielo',
+  first:420,rep:120,xp:[260,110],who:'sora',win:'Estás fuera del planeta, Orion. La flota del Coro está a la vista.',lose:'Volvemos a la base. El cielo seguirá ahí: inténtalo de nuevo.',log:'Más allá del cielo'}};
+const v157RoomBase=v91RoomActions;
+v91RoomActions=function(){let out=v157RoomBase();const r=v91EnsureSave();
+ if(r.room==='bridge')for(const k in V157_OPT){const o=V157_OPT[k];if(!o.need(r))continue;const q=v157St(r,k);out+=v91Btn(k,o.label,q.completions?'Completada · repetir (récord '+q.bestScore+')':o.sub);}
+ return out;};
+const v157ActionBase=v91Action;
+v91Action=function(a){if(V157_OPT[a])return v157Launch(a,false);return v157ActionBase(a);};
+function v157Launch(k,direct){const o=V157_OPT[k],M=window[o.mod];if(!M)return false;
+ if(!direct){v91ActiveMission=k;v91PendingReturn=false;v91Open=false;v91Dialogue=null;}const hub=document.getElementById('v91Hub');if(hub&&!direct)hub.hidden=true;
+ let sus=0;try{if(typeof audio!=='undefined'&&audio&&audio.state==='running'){sus=1;audio.suspend();}}catch(e){}
+ return M.launch({},st=>{try{if(sus&&audio)audio.resume();}catch(e){}if(!direct)v91ActiveMission=null;
+  const r=v91EnsureSave(),q=v157St(r,k);let res=null;
+  if(direct){if(st.win)q.bestScore=Math.max(q.bestScore||0,st.score);try{v91Save();}catch(e){}try{v119RenderMenu();}catch(e){}return;}
+  if(st.win){const first=q.completions===0,reward=(first?o.first:o.rep)+st.kills*6;q.completions++;
+   q.bestScore=Math.max(q.bestScore||0,st.score);q.bestKills=Math.max(q.bestKills||0,st.kills);
+   v71Save.salvage+=reward;v91Trust(o.who==='sora'?'mara':'mara',1);v91Log(o.log+' completada ('+st.kills+' derribos). +'+reward+' salvage.');
+   const gain=typeof v119AddXp==='function'?v119AddXp((first?o.xp[0]:o.xp[1])+Math.min(60,st.kills*2)):0;
+   const rows=[['Derribos',st.kills],['Esquivas perfectas',st.dodges],['Casco',st.hull+' %'],['Puntos',st.score],['Tiempo',Math.floor(st.time/60)+':'+String(st.time%60).padStart(2,'0')]];
+   if(st.rings!==undefined)rows.splice(1,0,['Anillos',st.rings]);
+   res={win:true,title:o.title,practice:false,salvage:reward,gain,combo:0,rows};}
+  else{q.failures++;v91Log(o.log+': la ORION se retira.');}
+  try{v91Save();}catch(e){}
+  v91OpenHub('bridge');
+  v91StartDialogue(res?[{who:o.who,text:o.win},{who:'nilo',text:o.title+' completada. Salvage +'+res.salvage+'.'}]:[{who:o.who,text:o.lose}],[{id:'ok',label:'Volver al puente'}],()=>v91CloseDialogue());
+  if(res&&typeof v119Result==='function')try{v119Result(res);}catch(e){}});}
+/* práctica de la misión 01: se juega igual, pero al acabar la campaña queda como estaba */
+function v158Prac01(){const r=v91EnsureSave();window.__v158Prac={m:JSON.stringify(r.mission),sal:v71Save.salvage,obj:r.objective,clues:(r.clues||[]).length};
+ const ch=r.mission.choice;if(!ch){r.mission.choice='intercept';let n=0;const iv=setInterval(()=>{n++;if(v91ActiveMission==='false-order'||n>200){clearInterval(iv);const q=v91EnsureSave();if(!q.mission.choice||q.mission.choice==='intercept')q.mission.choice=ch;try{v91Save();}catch(e){}}},300);}
+ return v91LaunchMission('false-order');}
+{const b=v91FinishMission;v91FinishMission=function(...a){const P=window.__v158Prac;if(!P||v91ActiveMission!=='false-order')return b(...a);window.__v158Prac=null;
+ const ret=b(...a);const r=v91EnsureSave();Object.assign(r.mission,JSON.parse(P.m));v71Save.salvage=P.sal;r.objective=P.obj;if(r.clues)r.clues.length=Math.min(r.clues.length,P.clues);
+ try{v91Save();}catch(e){}try{v91CloseDialogue();}catch(e){}
+ v91StartDialogue([{who:'nilo',text:'Práctica de La orden falsa terminada. No cuenta para la campaña.'}],[{id:'ok',label:'Volver'}],()=>v91CloseDialogue());return ret;};}
+window.__v157Launch=v157Launch;window.__v158Prac01=v158Prac01;
+window.__V157T={go3b:()=>v157Launch('mission03b',false),go6b:()=>v157Launch('mission06b',false),prac:k=>v157Launch(k,true),prac01:()=>v158Prac01(),
+ unlock:()=>{const r=v91EnsureSave();r.mission03=Object.assign({},r.mission03,{completions:Math.max(1,(r.mission03&&r.mission03.completions)||0)});r.mission06=Object.assign({},r.mission06,{completions:Math.max(1,(r.mission06&&r.mission06.completions)||0)});v91GoRoom('bridge');v91Save();},
+ actions:()=>v91RoomActions()};
 /* ===== V146 → V149: la infiltración a pie (04A + 04B Black Vault) vuelve como misión opcional. La historia sigue por la 04C tras la 03 ===== */
 const V146_SKIP04A=true;
 if(V146_SKIP04A){
@@ -24808,4 +24854,7 @@ addEventListener('pointerdown',()=>{if(tried||!coarse.matches)return;tried=true;
  try{if(d.requestFullscreen&&!document.fullscreenElement){const p=d.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(lock,()=>{});else lock();}else lock();}catch(e){}},true);
 })();
 </script>
+<script src="assets/v157/vox.js"></script>
+<script src="assets/v157/canyon3d.js"></script>
+<script src="assets/v158/v158.js"></script>
 </body></html>
