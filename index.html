@@ -20739,7 +20739,8 @@ window.__orionPauseAll=function(){
  try{if(V129.run&&!V129.run.paused&&!V129.run.over)v129Pause();}catch(e){}
  try{if(window.V151&&window.V151.pause)window.V151.pause();}catch(e){}
  try{if(window.V157&&window.V157.pause)window.V157.pause();}catch(e){}
- try{if(window.V158&&window.V158.pause)window.V158.pause();}catch(e){}};
+ try{if(window.V158&&window.V158.pause)window.V158.pause();}catch(e){}
+ try{if(window.V162&&window.V162.pause)window.V162.pause();}catch(e){}};
 window.__V154T={unit:()=>({W,H,dpr:devicePixelRatio,cvw:cv.width,cvcss:cv.clientWidth,K:window.__orionK,mode})};
 
 /* --- hub: la Mision 07 deja de ser un candado --- */
@@ -22372,7 +22373,7 @@ const V119_SEL=[
  {m:0,img:()=>V73_ASSETS['cine-cruiser'],go:[['Practicar',()=>window.__v158Prac01()]]},
  {m:1,img:()=>V93_ASSETS.bg,go:[['Practicar','v93DirectBtn']]},
  {m:2,img:()=>V73_ASSETS['cine-city'],go:[['Practicar','v100DirectBtn'],['03B Cañón de Neo Alba',()=>window.__v157Launch('mission03b',true)]]},
- {m:3,img:()=>V102_ASSETS['bg-muelle'],go:[['04A Sigilo','v102DirectBtn'],['04B Conducto','v106Direct-duct'],['04B Hangar','v106Direct-hangar'],['04C Fuga Neo Tokio',()=>v145Launch(true)]]},
+ {m:3,img:()=>V102_ASSETS['bg-muelle'],go:[['Practicar',()=>window.__v162Launch(true)],['04B Conducto','v106Direct-duct'],['04B Hangar','v106Direct-hangar'],['04C Fuga Neo Tokio',()=>v145Launch(true)]]},
  {m:4,img:()=>V107_ART.highway,go:[['Escoltar','v107Direct-escort'],['Interceptar','v107Direct-intercept'],['Avenida en tanque',()=>v121Launch()]]},
  {m:5,img:()=>V73_ASSETS['cine-leviathan'],go:[['Nave médica','v114Direct-medical'],['Nave de mando','v114Direct-command'],['06B Más allá del cielo',()=>window.__v157Launch('mission06b',true)]]},
  {m:6,img:()=>V71_ASSETS['ace-portrait'],top:1,go:[['Practicar',()=>v119dLaunch(true)]]}];
@@ -22388,7 +22389,7 @@ function v119RenderMenu(){const host=document.getElementById('v119Menu');if(!hos
   +'<button type="button" data-p="sel"><strong>Misiones</strong><small>'+done+' de 7 completadas · práctica libre</small></button>'
   +'<button type="button" data-p="arc"><strong>Arcade</strong><small>Campaña clásica, supervivencia y retos</small></button>'
   +'<button type="button" data-a="pilot"'+(p.points?' class="note"':'')+'><strong>Piloto · Nivel '+p.level+'</strong><small>'+(p.points?p.points+(p.points===1?' punto':' puntos')+' de talento por asignar':'Talentos y vínculos')+'</small></button></nav>'
-  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V161</span></footer>';
+  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V162</span></footer>';
  else if(v119Page==='sel')body=back+'<h2>Misiones</h2><p class="lead">Practica cualquiera sin mover la campaña. La historia avanza desde la base Céfiro.</p><div class="v119Grid">'
   +V119_SEL.map(q=>{const m=V119_MISSIONS[q.m],st=m.done(r)?'Completada':m.open(r)?'Disponible':'Pendiente en la historia';
    return'<article class="'+(m.done(r)?'done':'')+'"><i class="'+(q.top?'face':'')+'" style="background-image:url('+q.img()+')"></i><div><p><b>'+m.n+'</b> '+st+'</p><h3>'+m.title+'</h3><div>'
@@ -22564,7 +22565,7 @@ if(V146_SKIP04A){
  const v146Room=v91RoomActions;
  v91RoomActions=function(){
   const r=v91EnsureSave();
-  if(r.mission03&&r.mission03.unlocked04&&r.mission04)r.mission04.unlocked05=true;
+  if(r.mission03&&r.mission03.unlocked04&&r.mission04&&v162Done(r))r.mission04.unlocked05=true;
   let out=v146Room();
   if(r.room==='bridge'){out=out.replace(/<button[^>]*data-v91="locked-mission04"[\s\S]*?<\/button>/g,'');
    out=out.replace(/(<button[^>]*data-v91="mission04"[^>]*>)([\s\S]*?)(<\/button>)/,(m,a,b,c)=>a.replace(/\s?primary/,'')+b.replace(/<small>[\s\S]*?<\/small>/,'<small>Opcional · infiltración a pie · no bloquea la historia</small>')+c);}
@@ -22585,6 +22586,55 @@ if(window.__ORION_DEV__)Object.assign(window.CosmicTest.v119Dev,{road:V122,rTick
 if(window.__ORION_DEV__)Object.assign(window.CosmicTest.v119Dev,{tank:V121,tkTick:v121Tick,tkDraw:v121Draw,tkLaunch:v121Launch,tkCannon:v121Cannon,tkMis:v121Missile,tkRam:v121Ram,tkAdd:v121Add,tkHit:v121Hit,tkGaps:V121_GAPS,tkE:V121_E});
 if(window.__ORION_DEV__)Object.assign(window.CosmicTest.v119Dev,{sneak:V120,sTick:v120Tick,sUse:v120Use,sNear:v120Near,sEnter:v120Enter,sEmp:v120Emp,sLure:v120Lure,sDraw:v120Draw,sRooms:V120_ROOMS,sG:()=>G,sGo:v120Go,sCrouch:v120Crouch});
 
+
+/* ===== V162 · Misión 04 La base enemiga: infiltración isométrica en vóxeles, en la historia entre la 03 y la 04C ===== */
+function v162S(r){const q=r.mission04v||(r.mission04v={completions:0,failures:0,bestScore:0,bestAlarms:null,bestTime:null,legacy:false});
+ if(!q.legacy&&((r.mission04c&&(r.mission04c.completions>0||r.mission04c.skipped))||(r.mission05&&r.mission05.completions>0)))q.legacy=true;return q;}
+function v162Done(r){const q=v162S(r);return q.completions>0||!!q.legacy;}
+{const m4=V119_MISSIONS.find(m=>m.key==='mission04');if(m4){m4.open=r=>!!(r.mission03&&r.mission03.unlocked04);m4.done=r=>v162Done(r);m4.title='La base enemiga';}}
+V119_ACT.mission04=['mission04'];
+{const b=v145Open05;v145Open05=function(r){return b(r)&&v162Done(r);};}
+{const b=v119Next;v119Next=function(){const r=v91EnsureSave();if(r.mission03&&r.mission03.unlocked04&&!v162Done(r))return V119_MISSIONS.find(m=>m.key==='mission04');return b();};}
+const v162Room=v91RoomActions;
+v91RoomActions=function(){let out=v162Room();const r=v91EnsureSave();
+ if(r.room!=='bridge'||!(r.mission03&&r.mission03.unlocked04))return out;
+ out=out.replace(/<button[^>]*data-v91="mission04"[\s\S]*?<\/button>/g,'');
+ const q=v162S(r),done=v162Done(r);
+ if(!done){out=out.replace(/<button[^>]*data-v91="mission04c"[\s\S]*?<\/button>/g,'').replace(/<button[^>]*data-v91="(locked-)?mission05"[\s\S]*?<\/button>/g,'');
+  return v91Btn('mission04','▶ Misión 04 · La base enemiga','Infiltración · conos de visión, sombras y una decisión','primary')+out;}
+ return out+v91Btn('mission04','▶ Misión 04 · La base enemiga',q.completions?'Completada · repetir (récord '+q.bestScore+')':'Infiltración · conos de visión, sombras y una decisión');};
+const v162Action=v91Action;
+v91Action=function(a){if(a==='mission04')return v162Launch(false);return v162Action(a);};
+function v162Launch(direct){const M=window.V162;if(!M)return false;const r=v91EnsureSave();
+ if(!direct&&!(r.mission03&&r.mission03.unlocked04)){v91Message='La base enemiga se abre tras Ciudad en llamas.';v91Render();return false;}
+ if(!direct){v91ActiveMission='mission04';v91PendingReturn=false;v91Open=false;v91Dialogue=null;}
+ const hub=document.getElementById('v91Hub');if(hub&&!direct)hub.hidden=true;
+ let sus=0;try{if(typeof audio!=='undefined'&&audio&&audio.state==='running'){sus=1;audio.suspend();}}catch(e){}
+ return M.launch({},st=>{try{if(sus&&audio)audio.resume();}catch(e){}if(!direct)v91ActiveMission=null;
+  const r=v91EnsureSave(),q=v162S(r);
+  if(direct){if(st.win)q.bestScore=Math.max(q.bestScore||0,st.score);try{v91Save();}catch(e){}try{v119RenderMenu();}catch(e){}return;}
+  let res=null;const ch=st.choice||'free',name=ch==='copy'?'Copiar la lista':ch==='sabotage'?'Sabotaje':'Liberar a Vera';
+  if(st.win){const first=q.completions===0,base=ch==='copy'?380:ch==='free'?340:320;
+   const reward=(first?Math.max(150,base-st.alarms*15):90)+st.takedowns*10;
+   q.completions++;q.bestScore=Math.max(q.bestScore||0,st.score);q.bestAlarms=q.bestAlarms===null?st.alarms:Math.min(q.bestAlarms,st.alarms);
+   q.bestTime=q.bestTime===null?st.time:Math.min(q.bestTime,st.time);
+   const m4=r.mission04;m4.lastChoice=ch;m4.choice=ch;m4.unlocked05=true;m4.bestAlarms=m4.bestAlarms===null||m4.bestAlarms===undefined?st.alarms:Math.min(m4.bestAlarms,st.alarms);
+   if(ch==='free'&&r.clues&&!r.clues.includes('testigo')&&typeof V91_CLUES!=='undefined'&&V91_CLUES.testigo)r.clues.push('testigo');
+   v71Save.salvage+=reward;v91Trust('mara',1);v91Log('La base enemiga completada ('+name+', '+st.alarms+' alarmas). +'+reward+' salvage.');
+   const gain=typeof v119AddXp==='function'?v119AddXp((first?240:100)+Math.min(60,st.takedowns*8)):0;
+   res={win:true,title:'Misión 04 · La base enemiga',practice:false,salvage:reward,gain,combo:0,
+    rows:[['Decisión',name],['Alarmas',st.alarms],['Neutralizados',st.takedowns],['Puntos',st.score],['Tiempo',Math.floor(st.time/60)+':'+String(st.time%60).padStart(2,'0')]]};}
+  else{q.failures++;v91Log('La base enemiga: retirada del muelle.');}
+  try{v91Save();}catch(e){}
+  v91OpenHub('bridge');
+  if(res){const said=ch==='free'?'Vera está a bordo. Dice que testificará contra la Mesa Negra.':ch==='copy'?'Tenemos la lista, pero toda la base sabe que estuviste allí.':'La base se ha quedado a oscuras. Nadie vio cómo saliste.';
+   v91StartDialogue([{who:'mara',text:said},{who:'nilo',text:'Te siguen por la autopista de Neo Tokio. Sube a la moto.'}],
+    [{id:'go',label:'Seguir: 04C · Fuga de Neo Tokio'},{id:'ok',label:'Volver al puente'}],c=>{v91CloseDialogue();if(c==='go')v91Action('mission04c');});
+   if(typeof v119Result==='function')try{v119Result(res);}catch(e){}}
+  else v91StartDialogue([{who:'mara',text:'Te sacamos del muelle. La base sigue ahí: vuelve cuando quieras.'}],[{id:'ok',label:'Volver al puente'}],()=>v91CloseDialogue());});}
+window.__v162Launch=v162Launch;
+window.__V162T={sv:()=>v91EnsureSave(),menu:()=>{v119Page='sel';v119RenderMenu();},act:()=>v91ActiveMission,go:()=>v162Launch(false),prac:()=>v162Launch(true),done:()=>v162Done(v91EnsureSave()),actions:()=>v91RoomActions(),next:()=>v119Next(),
+ at03:()=>{const r=v91EnsureSave();r.mission03=Object.assign({},r.mission03,{completions:Math.max(1,(r.mission03&&r.mission03.completions)||0),unlocked04:true});v91GoRoom('bridge');v91Save();}};
 /* pantalla de carga: el primer gesto ya enciende el sonido */
 window.addEventListener('orion:start',()=>{unlock();sound('transform');},{once:true});
 
@@ -24857,4 +24907,5 @@ addEventListener('pointerdown',()=>{if(tried||!coarse.matches)return;tried=true;
 <script src="assets/v157/vox.js"></script>
 <script src="assets/v157/canyon3d.js"></script>
 <script src="assets/v158/v158.js"></script>
+<script src="assets/v162/sig3d.js"></script>
 </body></html>
