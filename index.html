@@ -22389,7 +22389,7 @@ function v119RenderMenu(){const host=document.getElementById('v119Menu');if(!hos
   +'<button type="button" data-p="sel"><strong>Misiones</strong><small>'+done+' de 7 completadas · práctica libre</small></button>'
   +'<button type="button" data-p="arc"><strong>Arcade</strong><small>Campaña clásica, supervivencia y retos</small></button>'
   +'<button type="button" data-a="pilot"'+(p.points?' class="note"':'')+'><strong>Piloto · Nivel '+p.level+'</strong><small>'+(p.points?p.points+(p.points===1?' punto':' puntos')+' de talento por asignar':'Talentos y vínculos')+'</small></button></nav>'
-  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V162</span></footer>';
+  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V163</span></footer>';
  else if(v119Page==='sel')body=back+'<h2>Misiones</h2><p class="lead">Practica cualquiera sin mover la campaña. La historia avanza desde la base Céfiro.</p><div class="v119Grid">'
   +V119_SEL.map(q=>{const m=V119_MISSIONS[q.m],st=m.done(r)?'Completada':m.open(r)?'Disponible':'Pendiente en la historia';
    return'<article class="'+(m.done(r)?'done':'')+'"><i class="'+(q.top?'face':'')+'" style="background-image:url('+q.img()+')"></i><div><p><b>'+m.n+'</b> '+st+'</p><h3>'+m.title+'</h3><div>'
@@ -22605,10 +22605,13 @@ v91RoomActions=function(){let out=v162Room();const r=v91EnsureSave();
  return out+v91Btn('mission04','▶ Misión 04 · La base enemiga',q.completions?'Completada · repetir (récord '+q.bestScore+')':'Infiltración · conos de visión, sombras y una decisión');};
 const v162Action=v91Action;
 v91Action=function(a){if(a==='mission04')return v162Launch(false);return v162Action(a);};
-function v162Launch(direct){const M=window.V162;if(!M)return false;const r=v91EnsureSave();
+function v162Launch(direct,noQte){const M=window.V162;if(!M)return false;const r=v91EnsureSave();
  if(!direct&&!(r.mission03&&r.mission03.unlocked04)){v91Message='La base enemiga se abre tras Ciudad en llamas.';v91Render();return false;}
  if(!direct){v91ActiveMission='mission04';v91PendingReturn=false;v91Open=false;v91Dialogue=null;}
  const hub=document.getElementById('v91Hub');if(hub&&!direct)hub.hidden=true;
+ if(window.ORIONQTE&&window.ORIONQTE.scenes&&!window.ORIONQTE.scenes.m04)window.ORIONQTE.scenes.m04={intro:'m04-intro',win:'m04-win',fail:'m04-fail',qt:3.4,title:'EL FOCO DEL MUELLE'};
+ if(!direct&&window.ORIONQTE&&window.ORIONQTE.scenes&&window.ORIONQTE.scenes.m04&&!noQte){
+  return v153Run('m04',()=>v162Launch(direct,true),res=>{try{window.V162.qte(res);}catch(e){}});}
  let sus=0;try{if(typeof audio!=='undefined'&&audio&&audio.state==='running'){sus=1;audio.suspend();}}catch(e){}
  return M.launch({},st=>{try{if(sus&&audio)audio.resume();}catch(e){}if(!direct)v91ActiveMission=null;
   const r=v91EnsureSave(),q=v162S(r);
