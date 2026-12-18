@@ -22375,6 +22375,24 @@ addEventListener('message',e=>{
  else if(d.ntr==='quit'){v145Save(false,d.data);v145Close();}
  else if(d.ntr==='close')v145Close();});
 window.V145=V145;window.v145Launch=v145Launch;window.v145Open05=v145Open05;window.v145S=v145S;window.v91EnsureSaveX=v91EnsureSave;window.v91SaveX=v91Save;window.v119NextX=()=>v119Next();window.v91OpenHubX=v91OpenHub;window.v91RoomActionsX=()=>v91RoomActions();
+/* ===== V146: misión 04A (infiltración a pie) retirada temporalmente. Tras la 03 se abre directamente la 04C ===== */
+const V146_SKIP04A=true;
+if(V146_SKIP04A){
+ const v146M04=V119_MISSIONS.find(m=>m.key==='mission04');
+ if(v146M04){v146M04.open=()=>false;v146M04.done=r=>!!(r.mission03&&r.mission03.unlocked04);}
+ const v146Room=v91RoomActions;
+ v91RoomActions=function(){
+  const r=v91EnsureSave();
+  if(r.mission03&&r.mission03.unlocked04&&r.mission04)r.mission04.unlocked05=true;
+  let out=v146Room();
+  if(r.room==='bridge')out=out.replace(/<button[^>]*data-v91="(mission04|locked-mission04)"[\s\S]*?<\/button>/g,'');
+  return out;};
+ const v146Action=v91Action;
+ v91Action=function(action){
+  if(action==='mission04'||action==='mission04b'||action==='locked-mission04'){
+   v91Message='La infiltración a pie está en revisión. Continúa con la Fuga de Neo Tokio.';v91Render();return false;}
+  return v146Action(action);};
+}
 
 /* musica: tension sin combate */
 if(typeof v83Context==='function'){const b=v83Context;v83Context=function(){if(V122.active)return V122.run&&(V122.run.boss||V122.run.E.some(e=>e.k==='kael'&&!e.flee))?'boss':'tank';if(V121.active)return V121.run&&V121.run.boss?'boss':'tank';return V120.active?(G&&G.escape?'escape':V120.run&&(V120.run.dang||0)>=1?'tank':'hangar'):b();};}
@@ -23115,6 +23133,7 @@ if(typeof v132Emitter==='function'){const sigEm=v132Emitter;v132Emitter=function
 
 
 })();
+
 
 </script>
 <style id="v77css">
