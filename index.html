@@ -1,4 +1,23 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>ORION: Cosmic Saga</title><style id="v147Fonts">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><script id="v155Img">
+/* ===== V155 · seguimiento y reintento de imágenes =====
+   Todas las imágenes del juego pasan por aquí: se cuentan las pendientes y, si una descarga falla,
+   se reintenta hasta 3 veces antes de rendirse. window.__orionImg = {pending:Set, done, failed}. */
+(function(){
+ const T=window.__orionImg={pending:new Set(),done:0,failed:0,total:0};
+ const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(!d||!d.set)return;
+ function fin(im,ok){if(T.pending.delete(im)){if(ok)T.done++;else T.failed++;}}
+ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this);},
+  set(v){const u=String(v);
+   if(!/^(data:|blob:)/.test(u)&&/assets\//.test(u)){
+    if(!this.__v155){this.__v155=1;
+     this.addEventListener('load',()=>fin(this,true));
+     this.addEventListener('error',()=>{const n=(this.__v155n||0)+1;
+      if(n<=3&&this.__v155u){this.__v155n=n;const base=this.__v155u;setTimeout(()=>{if(this.__v155u===base)d.set.call(this,base+(base.indexOf('?')<0?'?':'&')+'r'+n+'='+Date.now());},700*n);}
+      else fin(this,false);});}
+    this.__v155u=u;this.__v155n=0;if(!T.pending.has(this)){T.pending.add(this);T.total++;}}
+   d.set.call(this,v);}});
+})();
+</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>ORION: Cosmic Saga</title><style id="v147Fonts">
 @font-face{font-family:OrionDisplay;src:url(assets/fonts/exo-2-latin-800-normal.woff2) format("woff2");font-weight:100 899;font-style:normal;font-display:swap}
 @font-face{font-family:OrionDisplay;src:url(assets/fonts/exo-2-latin-900-italic.woff2) format("woff2");font-weight:900;font-style:normal;font-display:swap}
 @font-face{font-family:OrionDisplay;src:url(assets/fonts/exo-2-latin-800-italic.woff2) format("woff2");font-weight:100 899;font-style:italic;font-display:swap}
@@ -22367,7 +22386,7 @@ function v119RenderMenu(){const host=document.getElementById('v119Menu');if(!hos
   +'<button type="button" data-p="sel"><strong>Misiones</strong><small>'+done+' de 7 completadas · práctica libre</small></button>'
   +'<button type="button" data-p="arc"><strong>Arcade</strong><small>Campaña clásica, supervivencia y retos</small></button>'
   +'<button type="button" data-a="pilot"'+(p.points?' class="note"':'')+'><strong>Piloto · Nivel '+p.level+'</strong><small>'+(p.points?p.points+(p.points===1?' punto':' puntos')+' de talento por asignar':'Talentos y vínculos')+'</small></button></nav>'
-  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V154</span></footer>';
+  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V155</span></footer>';
  else if(v119Page==='sel')body=back+'<h2>Misiones</h2><p class="lead">Practica cualquiera sin mover la campaña. La historia avanza desde la base Céfiro.</p><div class="v119Grid">'
   +V119_SEL.map(q=>{const m=V119_MISSIONS[q.m],st=m.done(r)?'Completada':m.open(r)?'Disponible':'Pendiente en la historia';
    return'<article class="'+(m.done(r)?'done':'')+'"><i class="'+(q.top?'face':'')+'" style="background-image:url('+q.img()+')"></i><div><p><b>'+m.n+'</b> '+st+'</p><h3>'+m.title+'</h3><div>'
@@ -22756,6 +22775,17 @@ window.__V153T={m01:()=>{const r=v91EnsureSave();r.mission.choice=r.mission.choi
  m02:()=>v93Launch(true),m04:()=>v102Launch(true),m04b:()=>v106Launch(true),tank:()=>v121Launch(),
  snap:()=>({mode,shield:s&&s.shield,health:s&&s.health,city:!!(s&&s.city),cityShield:s&&s.city&&s.city.h&&s.city.h.power&&s.city.h.power.shield,
   v122:typeof V122!=='undefined'&&V122.active&&V122.run?{sh:V122.run.sh,hp:V122.run.hp}:null,v129:typeof V129!=='undefined'&&V129.active&&V129.run?{energy:V129.run.energy,ships:V129.run.ships.map(a=>a.hp)}:null})};
+
+/* ===== V155 · al pulsar «Empezar» espera a que lleguen las imágenes pendientes (máximo 20 s) ===== */
+function v155Wait(go){const T=window.__orionImg;if(!T||T.pending.size===0)return go();
+ let el=document.getElementById('v155Wait');
+ if(!el){el=document.createElement('div');el.id='v155Wait';el.innerHTML='<b>Preparando la misión</b><i><s></s></i><span></span>';document.body.appendChild(el);
+  const st=document.createElement('style');st.textContent='#v155Wait{position:fixed;inset:0;z-index:9700;display:grid;place-content:center;gap:12px;text-align:center;background:rgba(4,6,14,.92);color:#f6efe0;font:600 14px OrionUI,Arial,sans-serif}#v155Wait[hidden]{display:none}#v155Wait b{font:italic 900 28px OrionDisplay,Impact,sans-serif;color:#ffd76a}#v155Wait i{display:block;width:min(70vw,360px);height:8px;background:#1c2740;margin:0 auto}#v155Wait s{display:block;height:100%;width:0;background:#39f2d4;text-decoration:none}';document.head.appendChild(st);}
+ el.hidden=false;const start=T.pending.size,t0=performance.now();
+ const tick=()=>{const left=T.pending.size,pc=start?Math.round((1-left/start)*100):100;el.querySelector('s').style.width=pc+'%';
+  el.querySelector('span').textContent=left?'Descargando gráficos · '+pc+' %':'Listo';
+  if(left===0||performance.now()-t0>20000){el.hidden=true;go();}else setTimeout(tick,200);};tick();}
+{const b=v126Pick;v126Pick=function(a){if(a!=='go')return b(a);const e=document.getElementById('v126Entry');if(e)e.hidden=true;return v155Wait(()=>{if(e)e.hidden=false;b(a);});};}
 /* envuelve el lanzamiento: primero la ilustracion, luego la mision */
 function v126Gate(key,base,open){return function(...a){
   if(V119_TEST||V126.go)return base(...a);
@@ -23241,8 +23271,8 @@ const v142TickBase=v72CityTick;v72CityTick=function(dt){{const c0=s&&s.city;if(c
    cuando la pista esta descodificada; si no, sigue sonando el sintetizador. Bucles con cruce de 2 s, cambio de contexto con cruce de 1,2 s. */
 const V144M={src:{"main": "assets/music/main.mp3", "hangar": "assets/music/hangar.mp3", "space": "assets/music/space.mp3", "canyon": "assets/music/canyon.mp3", "fleet": "assets/music/fleet.mp3", "city": "assets/music/city.mp3", "tank": "assets/music/tank.mp3", "stealth": "assets/music/stealth.mp3", "boss": "assets/music/boss.mp3", "escape": "assets/music/escape.mp3", "victory": "assets/music/victory.mp3", "defeat": "assets/music/defeat.mp3"},map:{title:'main',hangar:'hangar',space:'space',canyon:'canyon',fleet:'fleet',city:'city',tank:'tank',stealth:'stealth',boss:'boss',escape:'escape',victory:'victory',defeat:'defeat'},
  once:{victory:1,defeat:1},raw:{},buf:{},busy:{},cur:null,gain:null,q:[],level:.62};
-(function(){for(const k in V144M.src){try{fetch(V144M.src[k]).then(r=>r.arrayBuffer()).then(b=>{V144M.raw[k]=b;}).catch(()=>{});}catch(e){}}})();
-function v144Buf(k){if(V144M.buf[k])return V144M.buf[k];if(!audio||!V144M.raw[k]||V144M.busy[k])return null;V144M.busy[k]=1;try{audio.decodeAudioData(V144M.raw[k].slice(0),b=>{V144M.buf[k]=b;},()=>{V144M.busy[k]=0;});}catch(e){V144M.busy[k]=0;}return null;}
+V144M.req={};function v144Fetch(k){if(V144M.req[k]||V144M.raw[k]||!V144M.src[k])return;V144M.req[k]=1;try{fetch(V144M.src[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>{V144M.raw[k]=b;}).catch(()=>{V144M.req[k]=0;});}catch(e){V144M.req[k]=0;}}/* V155: la banda sonora ya no compite con los gráficos: cada pista se pide al sonar y el resto cuando han llegado las imágenes */(function(){const later=()=>{const T=window.__orionImg;if(T&&T.pending.size>0&&performance.now()<90000)return setTimeout(later,1500);for(const k in V144M.src)v144Fetch(k);};setTimeout(later,1500);})();
+function v144Buf(k){if(V144M.buf[k])return V144M.buf[k];if(!V144M.raw[k])v144Fetch(k);if(!audio||!V144M.raw[k]||V144M.busy[k])return null;V144M.busy[k]=1;try{audio.decodeAudioData(V144M.raw[k].slice(0),b=>{V144M.buf[k]=b;},()=>{V144M.busy[k]=0;});}catch(e){V144M.busy[k]=0;}return null;}
 function v144Out(){return (V83.graph&&V83.graph.music)||master;}
 function v144Stop(c,fade){if(!c)return;const t=audio.currentTime;try{c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+fade);for(const s of c.srcs)s.stop(t+fade+.05);}catch(e){}}
 function v144Chunk(c,at){const b=c.buf,s=audio.createBufferSource(),g=audio.createGain();s.buffer=b;s.connect(g);g.connect(c.g);const X=2;const end=at+b.duration;
