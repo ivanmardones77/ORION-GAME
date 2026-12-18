@@ -2,11 +2,14 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NEO TOKIO RASH · 2088 · Misión 04C</title>
-<style>
-html,body{margin:0;height:100%;background:#12081f;overflow:hidden;font-family:monospace;touch-action:none;user-select:none;-webkit-user-select:none}
+<style id="v147Fonts">@font-face{font-family:OrionDisplay;src:url(../fonts/exo-2-latin-900-italic.woff2) format("woff2");font-weight:100 1000;font-style:italic;font-display:swap}
+@font-face{font-family:OrionDisplay;src:url(../fonts/exo-2-latin-800-normal.woff2) format("woff2");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:OrionUI;src:url(../fonts/chakra-petch-latin-700-normal.woff2) format("woff2");font-weight:600 1000;font-display:swap}
+@font-face{font-family:OrionUI;src:url(../fonts/chakra-petch-latin-500-normal.woff2) format("woff2");font-weight:100 599;font-display:swap}</style><style>
+html,body{margin:0;height:100%;background:#12081f;overflow:hidden;font-family:OrionUI,monospace;touch-action:none;user-select:none;-webkit-user-select:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{width:min(100vw,calc(100vh*16/9));height:auto;display:block}
-.b{display:none;position:fixed;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;font:bold 13px monospace;border-radius:50%;z-index:5;text-align:center}
+.b{display:none;position:fixed;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;font:bold 13px OrionUI,monospace;border-radius:50%;z-index:5;text-align:center}
 .b:active{background:rgba(255,255,255,.28)}
 #zS{display:none;position:fixed;left:0;top:0;width:48%;height:100%;z-index:4}
 @media(hover:none) and (pointer:coarse){.b,#zS{display:flex}}
@@ -545,11 +548,11 @@ function render(){
       if(flip){g.save();g.translate(destX,0);g.scale(-1,1);g.drawImage(im,-destW/2,destY-destH,destW,destH);g.restore();}
       else g.drawImage(im,destX-destW/2,destY-destH,destW,destH);
       if(r.tel&&destW>30){
-        g.font='bold '+Math.max(14,Math.round(destH*0.28))+'px monospace';g.textAlign='center';g.textBaseline='bottom';
+        g.font='bold '+Math.max(14,Math.round(destH*0.28))+'px OrionUI,monospace';g.textAlign='center';g.textBaseline='bottom';
         g.fillStyle='#fff';g.strokeStyle='#d92b4f';g.lineWidth=4;g.strokeText('!',destX,topY-14);g.fillText('!',destX,topY-14);
       }
       if(!r.dead&&destW>46){
-        g.font='bold 13px monospace';g.textAlign='center';g.textBaseline='alphabetic';
+        g.font='bold 13px OrionUI,monospace';g.textAlign='center';g.textBaseline='alphabetic';
         g.fillStyle='rgba(0,0,0,.55)';g.fillRect(destX-46,topY-24,92,18);
         g.fillStyle='#fff';g.fillText(r.name+' '+'♥'.repeat(Math.max(0,r.hp)),destX,topY-10);
       }
@@ -600,17 +603,17 @@ function render(){
   drawHUD();
 }
 function txt(s,x,y,al,size,color){
-  g.font='bold '+(size||17)+'px monospace';g.textAlign=al||'left';g.textBaseline='top';
+  g.font='bold '+(size||17)+'px OrionUI,monospace';g.textAlign=al||'left';g.textBaseline='top';
   g.fillStyle='#000';g.fillText(s,x+2,y+2);g.fillStyle=color||'#fff';g.fillText(s,x,y);
 }
 function drawLogo(x,y,scale){
   g.save();g.translate(x,y);g.scale(scale,scale);g.transform(1,0,-0.16,1,0,0);
   g.textAlign='center';g.textBaseline='top';
-  g.font='italic bold 64px Arial Black,Arial,sans-serif';
+  g.font='italic bold 64px OrionDisplay,Arial Black,Arial,sans-serif';
   const grad=g.createLinearGradient(0,0,0,64);
   grad.addColorStop(0,'#fff');grad.addColorStop(0.45,'#ffd23e');grad.addColorStop(0.6,'#ff7a2e');grad.addColorStop(1,'#d92b4f');
   g.lineWidth=10;g.strokeStyle='#14081f';g.strokeText('NEO TOKIO',0,0);g.fillStyle=grad;g.fillText('NEO TOKIO',0,0);
-  g.font='italic bold 84px Arial Black,Arial,sans-serif';
+  g.font='italic bold 84px OrionDisplay,Arial Black,Arial,sans-serif';
   const grad2=g.createLinearGradient(0,60,0,150);
   grad2.addColorStop(0,'#d8fbff');grad2.addColorStop(0.5,'#37c8ff');grad2.addColorStop(1,'#2743c9');
   g.lineWidth=12;g.strokeText('RASH',0,60);g.fillStyle=grad2;g.fillText('RASH',0,60);
@@ -695,7 +698,7 @@ function drawHUD(){
   }
 }
 function wrapTxt(s,x,y,maxW,size){
-  g.font='bold '+size+'px monospace';const words=s.split(' ');let line='',yy=y;
+  g.font='bold '+size+'px OrionUI,monospace';const words=s.split(' ');let line='',yy=y;
   for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){txt(line,x,yy,'left',size);line=w;yy+=size+3;}else line=t;}
   if(line)txt(line,x,yy,'left',size);
 }
@@ -727,7 +730,7 @@ function frame(now){
 }
 if(EMBED){
   const q=document.createElement('button');q.textContent='SALIR';
-  q.style.cssText='position:fixed;top:8px;left:8px;z-index:9;padding:6px 12px;font:bold 12px monospace;color:#fff;background:rgba(8,4,20,.7);border:1px solid #37c8ff;border-radius:8px';
+  q.style.cssText='position:fixed;top:8px;left:8px;z-index:9;padding:6px 12px;font:bold 12px OrionUI,monospace;color:#fff;background:rgba(8,4,20,.7);border:1px solid #37c8ff;border-radius:8px';
   q.addEventListener('pointerdown',e=>{e.stopPropagation();notify('quit',{win:false,ko:koCount,fails:fails,reached:cpReached});});
   document.body.appendChild(q);
 }
