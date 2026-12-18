@@ -1246,9 +1246,9 @@ function v71AddSalvage(n,why){if(!s||!s.v71)return;s.v71.salvageRun+=n;v71Save.s
 /* --- Adaptive performance governor --- */
 const V71_TIERS={
  high:{dpr:1.65,halftone:1,grain:1,speed:1,particles:1,glow:1,corridorStep:22,detail:1,label:'ALTA'},
- medium:{dpr:1.25,halftone:.45,grain:.45,speed:.62,particles:.62,glow:.55,corridorStep:28,detail:.7,label:'MEDIA'},
+ medium:{dpr:matchMedia('(pointer:coarse)').matches?1:1.25,halftone:.45,grain:.45,speed:.62,particles:.62,glow:.55,corridorStep:28,detail:.7,label:'MEDIA'},
  low:{dpr:1,halftone:0,grain:0,speed:.34,particles:.34,glow:.22,corridorStep:36,detail:.45,label:'RENDIMIENTO'}};
-const V71_LOWEND=(()=>{try{return matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=6));}catch(e){return false;}})();
+const V71_LOWEND=(()=>{try{return matchMedia('(pointer:coarse)').matches;}catch(e){return false;}})();
 const v71Perf={tier:V71_LOWEND?'medium':'high',drops:0,emaMs:16.7,fps:60,frames:0,evalClock:0,goodEvals:0,cooldown:0,lastHud:0,lastFpsUi:0,drawLayers:{high:9,medium:6,low:3}};
 function v71Tier(){return V71_TIERS[v71Perf.tier];}
 function v71Dpr(){return Math.min(devicePixelRatio||1,v71Tier().dpr);}
