@@ -22388,7 +22388,7 @@ function v119RenderMenu(){const host=document.getElementById('v119Menu');if(!hos
   +'<button type="button" data-p="sel"><strong>Misiones</strong><small>'+done+' de 7 completadas · práctica libre</small></button>'
   +'<button type="button" data-p="arc"><strong>Arcade</strong><small>Campaña clásica, supervivencia y retos</small></button>'
   +'<button type="button" data-a="pilot"'+(p.points?' class="note"':'')+'><strong>Piloto · Nivel '+p.level+'</strong><small>'+(p.points?p.points+(p.points===1?' punto':' puntos')+' de talento por asignar':'Talentos y vínculos')+'</small></button></nav>'
-  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V159</span></footer>';
+  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V160</span></footer>';
  else if(v119Page==='sel')body=back+'<h2>Misiones</h2><p class="lead">Practica cualquiera sin mover la campaña. La historia avanza desde la base Céfiro.</p><div class="v119Grid">'
   +V119_SEL.map(q=>{const m=V119_MISSIONS[q.m],st=m.done(r)?'Completada':m.open(r)?'Disponible':'Pendiente en la historia';
    return'<article class="'+(m.done(r)?'done':'')+'"><i class="'+(q.top?'face':'')+'" style="background-image:url('+q.img()+')"></i><div><p><b>'+m.n+'</b> '+st+'</p><h3>'+m.title+'</h3><div>'
@@ -22516,7 +22516,7 @@ window.V145=V145;window.v145Launch=v145Launch;window.v145Open05=v145Open05;windo
 /* ===== V157/V158 · misiones opcionales 03B y 06B + práctica de todas las misiones desde el menú Misiones ===== */
 function v157St(r,k){return r[k]||(r[k]={completions:0,failures:0,bestScore:0,bestKills:0});}
 const V157_OPT={
- mission03b:{mod:'V157',need:r=>r.mission03&&r.mission03.completions>0,label:'▶ 03B · Cañón de Neo Alba',sub:'Opcional · persecución en vóxeles sobre la ciudad',title:'Misión 03B · Cañón de Neo Alba',
+ mission03b:{mod:'V157',need:r=>r.mission03&&r.mission03.completions>0,label:'▶ 03B · Cañón de Neo Alba',sub:'Opcional · avenida, túnel del metro y el transmisor del Coro',title:'Misión 03B · Cañón de Neo Alba',
   first:300,rep:90,xp:[200,90],who:'mara',win:'Transmisor abatido sobre Neo Alba. El Coro se queda sin voz en la ciudad.',lose:'Nos retiramos del cañón. Vuelve cuando quieras.',log:'Cañón de Neo Alba'},
  mission06b:{mod:'V158',need:r=>r.mission06&&r.mission06.completions>0,label:'▶ 06B · Más allá del cielo',sub:'Opcional · del mar a la órbita, rumbo a la flota',title:'Misión 06B · Más allá del cielo',
   first:420,rep:120,xp:[260,110],who:'sora',win:'Estás fuera del planeta, Orion. La flota del Coro está a la vista.',lose:'Volvemos a la base. El cielo seguirá ahí: inténtalo de nuevo.',log:'Más allá del cielo'}};
