@@ -301,7 +301,7 @@ function fresh(){return{t:0,s:4,ox:0,oy:0,tox:0,toy:0,vox:0,voy:0,hull:100,inv:2
 const TALK={sora:['Sora','assets/v91_assets/sora.webp'],mara:['Mara Venn','assets/v91_assets/mara.webp'],nilo:['Nilo','assets/v91_assets/nilo.webp']};
 function say(w,t,d=4){S.queue.push([w,t,d]);}
 function banner(t,sub,d=2.4){S.banner=t;S.bannerSub=sub||'';S.bannerT=d;}
-function kick(tr){S.trauma=Math.min(1,S.trauma+tr);if(tr>.35)try{navigator.vibrate&&navigator.vibrate(28);}catch(e){}}
+function kick(tr){S.trauma=Math.min(1,S.trauma+tr);if(tr>.35)try{(!window.ORIONFX||window.ORIONFX.vibOn())&&navigator.vibrate&&navigator.vibrate(28);}catch(e){}}
 /* ---------- guion de la misión (por distancia) ---------- */
 const EV=[];
 function ev(s,f){EV.push([s,f]);}
@@ -627,8 +627,8 @@ const CSS=`#v158 .q8-btns button{border-radius:50%!important;clip-path:none!impo
 #v158 .q8-btns .q8-big{min-width:96px;min-height:96px;border-radius:50%;clip-path:none;background:radial-gradient(circle at 40% 35%,#ff8a4c,#a9281b);font:italic 900 15px OrionDisplay,Impact,sans-serif;box-shadow:0 0 0 3px #ffe0a8}
 #v158 .q8-btns [data-a=mis]{min-width:68px;min-height:68px;border-radius:50%;clip-path:none;opacity:.88}
 body:not(.v73-touch) #v158 .q8-btns{display:none}
-#v158 .q8-radio{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(48vw,440px);display:flex;gap:8px;background:rgba(8,12,26,.86);border-left:3px solid #ffb45e;padding:6px 8px;color:#fff;font:500 13px/1.3 OrionUI,Arial;pointer-events:none}
-#v158 .q8-radio[hidden]{display:none}#v158 .q8-radio img{width:44px;height:44px;object-fit:cover}#v158 .q8-radio b{display:block;color:#ffd76a;font-size:12px}
+#v158 .q8-radio{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(38vw,360px);display:flex;gap:7px;background:rgba(8,12,26,.8);border-left:3px solid #ffb45e;padding:4px 7px;color:#fff;font:500 12px/1.25 OrionUI,Arial;pointer-events:none}
+#v158 .q8-radio[hidden]{display:none}#v158 .q8-radio img{width:34px;height:34px;object-fit:cover}#v158 .q8-radio b{display:block;color:#ffd76a;font-size:12px}
 #v158 .q8-ban{position:absolute;left:0;right:0;top:30%;text-align:center;pointer-events:none;color:#fff3dc;font:italic 900 clamp(26px,6vw,46px)/1.05 OrionDisplay,Impact,sans-serif;text-shadow:0 3px 0 #0a0612,0 0 12px rgba(0,0,0,.6)}
 #v158 .q8-ban small{display:block;font:700 clamp(12px,2.4vw,17px) OrionUI,Arial;color:#8dffd8;margin-top:6px}
 #v158 .q8-hint{position:absolute;right:12px;bottom:8px;color:rgba(220,235,255,.7);font:600 11px OrionUI,Arial;pointer-events:none}body.v73-touch #v158 .q8-hint{display:none}

@@ -328,7 +328,7 @@ function fresh(){return{t:0,s:2,v:SPD,ox:0,oy:0,tox:0,toy:0,ds:0,vox:0,hull:100,
  D:[],bolts:[],kb:[],mis:[],parts:[],kills:0,dodges:0,hits:0,retries:2,done:false,endT:0,fail:false,score:0,modeK:0,mode:'chase',banner:'',bannerSub:'',bannerT:0,talk:null,talkT:0,queue:[],said:{},spawnT:2,trains:[],rings:[],boss:null,cock:0};}
 function say(w,t,d=3.6){S.queue.push([w,t,d]);}
 function banner(t,sub,d=2.2){S.banner=t;S.bannerSub=sub||'';S.bannerT=d;}
-function kick(tr){S.trauma=Math.min(1,S.trauma+tr);if(tr>.4)try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}}
+function kick(tr){S.trauma=Math.min(1,S.trauma+tr);if(tr>.4)try{(!window.ORIONFX||window.ORIONFX.vibOn())&&navigator.vibrate&&navigator.vibrate(30);}catch(e){}}
 function burst(s,ox,oy,n,col,sp){for(let i=0;i<n;i++)S.parts.push({s,ox,oy,vs:rnd(-sp,sp),vx:rnd(-sp,sp),vy:rnd(-sp*.6,sp),t:0,d:rnd(.35,.8),c:new T.Color(col[Math.floor(Math.random()*col.length)]),z:rnd(.5,1.4)});}
 function boom(s,ox,oy,big){gfxBoom(s,ox,oy,big);burst(s,ox,oy,big?40:16,['#fff2b0','#ffb347','#ff6a3a','#5a4a5a'],big?14:8);sfx(big?'explodeBig':'explode',big?.9:.6);kick(big?.5:.2);}
 /* ---------- audio ---------- */
@@ -354,8 +354,8 @@ const CSS=`#v157 .q7-btns button{border-radius:50%!important;clip-path:none!impo
 #v157 .q7-btns .q7-big{min-width:96px;min-height:96px;border-radius:50%;clip-path:none;background:radial-gradient(circle at 40% 35%,#ff8a4c,#a9281b);font:italic 900 15px OrionDisplay,Impact,sans-serif;box-shadow:0 0 0 3px #ffe0a8}
 #v157 .q7-btns [data-a=mis]{min-width:68px;min-height:68px;border-radius:50%;clip-path:none;opacity:.88}
 body:not(.v73-touch) #v157 .q7-btns{display:none}
-#v157 .q7-radio{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(48vw,440px);display:flex;gap:8px;background:rgba(8,12,26,.86);border-left:3px solid #ffb45e;padding:6px 8px;color:#fff;font:500 13px/1.3 OrionUI,Arial;pointer-events:none}
-#v157 .q7-radio[hidden]{display:none}#v157 .q7-radio img{width:44px;height:44px;object-fit:cover}#v157 .q7-radio b{display:block;color:#ffd76a;font-size:12px}
+#v157 .q7-radio{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(38vw,360px);display:flex;gap:7px;background:rgba(8,12,26,.8);border-left:3px solid #ffb45e;padding:4px 7px;color:#fff;font:500 12px/1.25 OrionUI,Arial;pointer-events:none}
+#v157 .q7-radio[hidden]{display:none}#v157 .q7-radio img{width:34px;height:34px;object-fit:cover}#v157 .q7-radio b{display:block;color:#ffd76a;font-size:12px}
 #v157 .q7-ban{position:absolute;left:0;right:0;top:30%;text-align:center;pointer-events:none;color:#fff3dc;font:italic 900 clamp(26px,6vw,46px)/1.05 OrionDisplay,Impact,sans-serif;text-shadow:0 3px 0 #0a0612,0 0 12px rgba(0,0,0,.6)}
 #v157 .q7-ban small{display:block;font:700 clamp(12px,2.4vw,17px) OrionUI,Arial;color:#8dffd8;margin-top:6px}
 #v157 .q7-hint{position:absolute;right:12px;bottom:8px;color:rgba(220,235,255,.7);font:600 11px OrionUI,Arial;pointer-events:none}body.v73-touch #v157 .q7-hint{display:none}

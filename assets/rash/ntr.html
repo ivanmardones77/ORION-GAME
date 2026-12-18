@@ -17,8 +17,16 @@ canvas{width:min(100vw,calc(100vh*16/9));height:auto;display:block}
 #bK{right:110px;bottom:14px;width:78px;height:78px}
 #bN{right:12px;bottom:112px;width:78px;height:78px}
 #bB{right:110px;bottom:106px;width:62px;height:62px;font-size:11px}
+
+#bg164{position:fixed;inset:-6%;width:112%;height:112%;filter:blur(16px) brightness(.48) saturate(1.35);z-index:0;pointer-events:none}
+#wrap{z-index:1}
+#wrap canvas{box-shadow:0 0 0 2px rgba(57,242,212,.18),0 0 40px rgba(0,0,0,.7)}
+.b{background:linear-gradient(166deg,#33456a,#0f182b)!important;border:0!important;box-shadow:inset 3px 0 0 #39f2d4,0 0 0 2px rgba(141,255,216,.35),0 6px 14px rgba(0,0,0,.45)!important;font:italic 900 14px OrionDisplay,Impact,sans-serif!important;letter-spacing:.02em;opacity:.9;transition:transform .06s}
+.b:active{transform:scale(.92);background:linear-gradient(166deg,#4a6290,#1a2848)!important}
+#bP{background:radial-gradient(circle at 40% 35%,#ff8a4c,#a9281b)!important;box-shadow:0 0 0 3px #ffe0a8,0 6px 14px rgba(0,0,0,.45)!important;font-size:17px!important}
+#bK{background:radial-gradient(circle at 40% 35%,#ffb35c,#b0521b)!important;box-shadow:0 0 0 3px #ffe0a8,0 6px 14px rgba(0,0,0,.45)!important}
 </style></head><body>
-<div id="wrap"><canvas id="c" width="960" height="540"></canvas></div>
+<canvas id="bg164" width="96" height="54"></canvas><div id="wrap"><canvas id="c" width="960" height="540"></canvas></div>
 <div id="zS"></div>
 <div class="b" id="bP">PUÑO</div><div class="b" id="bK">PATADA</div>
 <div class="b" id="bN">NITRO</div><div class="b" id="bB">FRENO</div>
@@ -644,24 +652,24 @@ function drawHUD(){
     return;
   }
   const kmh=Math.round(speed/MAXSPEED*268);
-  txt(kmh+' km/h',18,H-44,'left',30);
-  txt('KO '+koCount+'/'+rivals.length,W-18,14,'right',19,'#ffd23e');
+  txt(kmh+' km/h',18,H-48,'left',COARSE?36:30);
+  txt('KO '+koCount+'/'+rivals.length,W-18,12,'right',COARSE?28:19,'#ffd23e');
   // progreso
   const bx=W/2-150,by=16,bw=300;
   g.fillStyle='rgba(0,0,0,.55)';g.fillRect(bx,by,bw,10);
   g.fillStyle='#37c8ff';g.fillRect(bx,by,bw*clamp(position/finishZ,0,1),10);
   g.fillStyle='#fff';g.fillRect(bx+bw*cpZ/finishZ-1,by-3,2,16);g.fillRect(bx+bw-2,by-4,3,18);
   for(const r of rivals){if(r.dead)continue;g.fillStyle={vera:'#3a7bff',dario:'#ffa21f',nico:'#2fe0c0',isi:'#d23cff'}[r.type];g.fillRect(bx+bw*r.mark-2,by+11,4,5);}
-  txt(Math.floor(raceT/60)+':'+String(Math.floor(raceT%60)).padStart(2,'0'),W/2,32,'center',15);
+  txt(Math.floor(raceT/60)+':'+String(Math.floor(raceT%60)).padStart(2,'0'),W/2,32,'center',COARSE?19:15);
   // nitro y turbo
   g.fillStyle='rgba(0,0,0,.5)';g.fillRect(18,H-72,190,13);
   g.fillStyle=nitro>25?'#37c8ff':'#ff9a3c';g.fillRect(19,H-71,188*nitro/100,11);
-  txt('NITRO',216,H-74,'left',13);
+  txt('NITRO',216,H-77,'left',COARSE?17:13);
   if(driftT>0.1){g.fillStyle=driftT>1.8?'#ff8a2a':driftT>0.8?'#5ac8ff':'#ccd';g.fillRect(19,H-84,Math.min(188,188*driftT/1.8),5);}
   {const hy=COARSE?44:H-72,hx=W-208;
   g.fillStyle='rgba(0,0,0,.5)';g.fillRect(hx,hy,190,13);
   g.fillStyle=health>35?'#3ed65a':'#ff3b30';g.fillRect(hx+1,hy+1,188*health/100,11);
-  txt('CUERPO',hx-78,hy-2,'left',13);}
+  txt('CUERPO',hx-(COARSE?96:78),hy-(COARSE?4:2),'left',COARSE?17:13);}
   if(msgT>0)txt(msg,W/2,86,'center',25,'#ffd23e');
   if(combo>1)txt('COMBO x'+combo,W/2,124,'center',30,'#ff2e88');
   if(duel&&duelT>0){
@@ -751,4 +759,12 @@ window.NTR={opts:OPT,get q(){return QUAL;},
 };
 if(EMBED){OPT.alarms=parseInt(Q.get('alarms')||'1',10);OPT.choice=Q.get('choice')||'';const _w=setInterval(()=>{if(loaded>=total){clearInterval(_w);startRace(true);}},50);}
 
-</script></body></html>
+</script><script id="v164bg">
+/* vibración: respeta el ajuste de ORION cuando la 04C va dentro del juego */
+try{if(navigator.vibrate){const nv=navigator.vibrate.bind(navigator);navigator.vibrate=function(p){try{if(parent&&parent!==window&&parent.ORIONFX&&!parent.ORIONFX.vibOn())return false;}catch(e){}return nv(p);};}}catch(e){}
+(function(){const b=document.getElementById('bg164'),m=document.getElementById('c');if(!b||!m)return;const x=b.getContext('2d');let n=0;
+ function fit(){const r=innerWidth/innerHeight;b.style.display=Math.abs(r-16/9)<.04?'none':'block';}
+ addEventListener('resize',fit);fit();
+ (function loop(){requestAnimationFrame(loop);if(b.style.display==='none'||(n++&3))return;try{x.drawImage(m,0,0,96,54);}catch(e){}})();})();
+</script>
+</body></html>
