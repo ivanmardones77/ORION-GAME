@@ -1268,7 +1268,7 @@ function v71AddSalvage(n,why){if(!s||!s.v71)return;s.v71.salvageRun+=n;v71Save.s
 const V71_TIERS={
  high:{dpr:1.65,halftone:1,grain:1,speed:1,particles:1,glow:1,corridorStep:22,detail:1,label:'ALTA'},
  medium:{dpr:matchMedia('(pointer:coarse)').matches?1:1.25,halftone:.45,grain:.45,speed:.62,particles:.62,glow:.55,corridorStep:28,detail:.7,label:'MEDIA'},
- low:{dpr:1,halftone:0,grain:0,speed:.34,particles:.34,glow:.22,corridorStep:36,detail:.45,label:'RENDIMIENTO'}};
+ low:{dpr:matchMedia('(pointer:coarse)').matches?.8:1,halftone:0,grain:0,speed:.34,particles:.34,glow:.22,corridorStep:36,detail:.45,label:'RENDIMIENTO'}};
 const V71_LOWEND=(()=>{try{return matchMedia('(pointer:coarse)').matches;}catch(e){return false;}})();
 const v71Perf={tier:V71_LOWEND?'medium':'high',drops:0,emaMs:16.7,fps:60,frames:0,evalClock:0,goodEvals:0,cooldown:0,lastHud:0,lastFpsUi:0,drawLayers:{high:9,medium:6,low:3}};
 function v71Tier(){return V71_TIERS[v71Perf.tier];}
@@ -3019,7 +3019,9 @@ function v147Shake(dt){V147.t+=dt;V147.trauma=Math.max(0,V147.trauma-dt*1.7);
  const el=V147.canvasEl||(V147.canvasEl=document.querySelector('canvas'));if(!el)return;
  const a=V147.trauma*V147.trauma*9,t=V147.t*38;
  const x=a*(Math.sin(t*1.13)+.6*Math.sin(t*2.71+1.3)),y=a*(Math.sin(t*1.37+.7)+.6*Math.sin(t*2.29+2.1))*.8;
- el.style.translate=a>.05?(x.toFixed(1)+'px '+y.toFixed(1)+'px'):'';}
+ const v=a>.05?(x.toFixed(1)+'px '+y.toFixed(1)+'px'):'';if(v!==V147.lastT){V147.lastT=v;el.style.translate=v;}}
+/* V149: copia ya filtrada de una imagen (ctx.filter por fotograma es muy lento en moviles) */
+function v149Baked(im,f){if(!im||!im.naturalWidth)return im;if(im._v149)return im._v149;try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.filter=f;g.drawImage(im,0,0);c.naturalWidth=c.width;c.naturalHeight=c.height;im._v149=c;return c;}catch(e){return im;}}
 {const _t=tick;tick=function(dt){
  if(mode==='play'&&!(typeof isCityActive==='function'&&isCityActive())){
   if(V147.stop>0){V147.stop-=dt;v147Shake(dt);return;}
@@ -7595,6 +7597,7 @@ const V94={forwardShots:0,charged:0,fireHeld:0,altFireAdded:false,empUses:0};
 function v94Horiz(){const c=s&&s.city;return !!(c&&c.horiz&&c.h);}
 function v94SyncUi(){
   const on=v94Horiz()&&mode==='play';
+  {const k=on+'|'+document.body.dataset.layout+'|'+W+'x'+H;if(k===window.__v149Sync)return;window.__v149Sync=k;}
   document.body.classList.toggle('v94-horiz',on);
   const hint=document.querySelector('.mobileHint');
   if(on){
@@ -16585,16 +16588,15 @@ function v112Env(c,st,Wd,Ht,roadX,roadW,cx,u,sy,scrollPx){
  const segH=190;
  const segAt=y=>Math.floor((st.dist*1.02*sy*par+y)/segH);
  /* fondo pintado: vivo pero oscurecido, parallax lento */
- const bg=V107.images.highway;
+ const bg=v149Baked(V107.images.highway,'saturate(.72) brightness(.78)');
  if(bg&&bg.naturalWidth){V107.drawCounts.highway=(V107.drawCounts.highway||0)+1;
   c.save();c.globalAlpha=.62;
-  try{c.filter='saturate(.72) brightness(.78)';}catch(e){}
   const bh=Ht*1.25,boff=(st.dist*.55*sy)%(2*bh);
   let row=Math.floor(st.dist*.55*sy/bh);
   for(let y=-2*bh+boff;y<Ht;y+=bh,row++){
    c.save();if(row%2){c.translate(0,y+bh);c.scale(1,-1);c.drawImage(bg,0,0,Wd,bh);}
    else c.drawImage(bg,0,y,Wd,bh);c.restore();}
-  c.restore();try{c.filter='none';}catch(e){}
+  c.restore();
   c.fillStyle='rgba(6,12,24,.40)';c.fillRect(-12,-12,Wd+24,Ht+24);}
  const lamp=(x,y,dir)=>{
   V112.props++;
@@ -22339,7 +22341,7 @@ function v119RenderMenu(){const host=document.getElementById('v119Menu');if(!hos
   +'<button type="button" data-p="sel"><strong>Misiones</strong><small>'+done+' de 7 completadas · práctica libre</small></button>'
   +'<button type="button" data-p="arc"><strong>Arcade</strong><small>Campaña clásica, supervivencia y retos</small></button>'
   +'<button type="button" data-a="pilot"'+(p.points?' class="note"':'')+'><strong>Piloto · Nivel '+p.level+'</strong><small>'+(p.points?p.points+(p.points===1?' punto':' puntos')+' de talento por asignar':'Talentos y vínculos')+'</small></button></nav>'
-  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V149</span></footer>';
+  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V150</span></footer>';
  else if(v119Page==='sel')body=back+'<h2>Misiones</h2><p class="lead">Practica cualquiera sin mover la campaña. La historia avanza desde la base Céfiro.</p><div class="v119Grid">'
   +V119_SEL.map(q=>{const m=V119_MISSIONS[q.m],st=m.done(r)?'Completada':m.open(r)?'Disponible':'Pendiente en la historia';
    return'<article class="'+(m.done(r)?'done':'')+'"><i class="'+(q.top?'face':'')+'" style="background-image:url('+q.img()+')"></i><div><p><b>'+m.n+'</b> '+st+'</p><h3>'+m.title+'</h3><div>'
