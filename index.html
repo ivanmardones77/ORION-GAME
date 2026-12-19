@@ -1,4 +1,17 @@
 <!doctype html><html lang="es"><head>
+<script id="v171pads">
+(function(){const n=navigator;if(!n||typeof n.getGamepads!=='function')return;const orig=n.getGamepads.bind(n),M=new Map();
+ const OFF={pressed:false,touched:false,value:0};
+ function wrap(g){if(!g)return null;const k=g.index+'|'+g.id;let r=M.get(k);
+  if(!r){r={ax:Array.from(g.axes||[]),bt:Array.from(g.buttons||[]).map(b=>!!(b&&b.pressed)),on:false};M.set(k,r);}
+  const ax=g.axes||[],bt=g.buttons||[];
+  for(let i=0;i<bt.length;i++){const p=!!(bt[i]&&bt[i].pressed);if(r.bt[i]&&!p)r.bt[i]=false;else if(!r.bt[i]&&p)r.on=true;}
+  if(!r.on)for(let i=0;i<ax.length;i++){if(Math.abs(r.ax[i])<.3&&Math.abs(ax[i])>.5)r.on=true;}
+  if(!r.on)return null;
+  return{id:g.id,index:g.index,mapping:g.mapping,connected:g.connected,timestamp:g.timestamp,vibrationActuator:g.vibrationActuator,
+   axes:Array.from(ax,(v,i)=>Math.abs(r.ax[i]||0)>=.3?0:v),buttons:Array.from(bt,(b,i)=>r.bt[i]?OFF:b)};}
+ n.getGamepads=function(){const a=orig();return Array.from(a||[],wrap);};})();
+</script>
 <script id="v164fx">
 /* ORIONFX: vibración común para todos los modos, con ajuste en Ajustes (se guarda en el dispositivo) */
 window.ORIONFX={vibOn(){try{return localStorage.getItem('orionVib')!=='0';}catch(e){return true;}},
@@ -22880,17 +22893,17 @@ function v166Lock05Sub(r){return !v162Done(r)?'Completa La base enemiga':'Comple
 (function(){if(typeof v101Input!=='function')return;const b=v101Input;
  v101Input=function(){const o=b.apply(this,arguments);const g=typeof v119Pad==='function'?v119Pad():null;if(!g)return o;
   const dz=v=>Math.abs(v)>.18?v:0,bt=i=>!!(g.buttons[i]&&g.buttons[i].pressed);
-  let gx=dz(g.axes[0]||0),gy=dz(g.axes[1]||0);if(bt(15))gx+=1;if(bt(14))gx-=1;if(bt(13))gy+=1;if(bt(12))gy-=1;
+  let gx=dz(g.axes[0]||0),gy=dz(g.axes[1]||0);if(g.mapping==='standard'){if(bt(15))gx+=1;if(bt(14))gx-=1;if(bt(13))gy+=1;if(bt(12))gy-=1;}
   if(!gx&&!gy)return o;let mx=o.mx+gx,my=o.my+gy;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}return{mx,my,boost:o.boost||Math.hypot(gx,gy)>.95};};})();
 /* V169: mando en la Autopista (05) y en el tanque, que solo tenían teclado y táctil */
 (function(){const prev={};const edge=(g,i,key)=>{const on=!!(g.buttons[i]&&g.buttons[i].pressed),was=prev[key];prev[key]=on;return on&&!was;};
  const dz=v=>Math.abs(v)>.2?v:0,bt=(g,i)=>!!(g.buttons[i]&&g.buttons[i].pressed);
  if(typeof v122Input==='function'){const b=v122Input;v122Input=function(){const o=b.apply(this,arguments);const g=typeof v119Pad==='function'?v119Pad():null;if(!g)return o;
-  let gx=dz(g.axes[0]||0)+(bt(g,15)?1:0)-(bt(g,14)?1:0),gy=dz(g.axes[1]||0)+(bt(g,13)?1:0)-(bt(g,12)?1:0);
+  const sd=g.mapping==='standard';let gx=dz(g.axes[0]||0)+(sd&&bt(g,15)?1:0)-(sd&&bt(g,14)?1:0),gy=dz(g.axes[1]||0)+(sd&&bt(g,13)?1:0)-(sd&&bt(g,12)?1:0);
   if(edge(g,1,'a1'))v122Missile();if(edge(g,2,'a2'))v122Mecha();if(edge(g,3,'a3'))v122Mara();if(edge(g,4,'a4'))v122Emp();if(edge(g,9,'a9'))v122Pause();
   return{x:gx?clamp(gx,-1,1):o.x,brake:o.brake||gy>.6||bt(g,6),turbo:o.turbo||gy<-.6||bt(g,5),fire:o.fire||bt(g,0)||bt(g,7)};};}
  if(typeof v121Input==='function'){const b=v121Input;v121Input=function(){const o=b.apply(this,arguments);const g=typeof v119Pad==='function'?v119Pad():null;if(!g)return o;
-  let gx=dz(g.axes[0]||0)+(bt(g,15)?1:0)-(bt(g,14)?1:0);
+  const sd=g.mapping==='standard';let gx=dz(g.axes[0]||0)+(sd&&bt(g,15)?1:0)-(sd&&bt(g,14)?1:0);
   if(edge(g,1,'b1'))v121Missile();if(edge(g,3,'b3')||edge(g,5,'b5'))v121Ram();if(edge(g,9,'b9'))v121Pause();
   return{x:gx?clamp(gx,-1,1):o.x,up:o.up||bt(g,0)||bt(g,12)||(g.axes[1]||0)<-.6,fire:o.fire||bt(g,2)||bt(g,7)};};}})();
 /* pantalla de carga: el primer gesto ya enciende el sonido */
