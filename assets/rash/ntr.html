@@ -752,11 +752,12 @@ if(EMBED){
   document.body.appendChild(q);
 }
 /* API para integrar en ORION */
-window.NTR={opts:OPT,get q(){return QUAL;},
+window.NTR={pause(){if(state==='run'||state==='count')paused=true;},opts:OPT,get q(){return QUAL;},
   start(o){Object.assign(OPT,o||{});startRace(true);},
   get s(){return{state,position,finishZ,speed,health,nitro,koCount,fails,cpReached,rivals,playerX,result,attackT,traffic:traffic.length};},
   dev(code){if(location.search.indexOf('dev')>=0)return eval(code);}
 };
+if(EMBED)setInterval(()=>{try{if(parent.document.body.classList.contains('v154Need')&&(state==='run'||state==='count'))paused=true;}catch(e){}},150);
 if(EMBED){OPT.alarms=parseInt(Q.get('alarms')||'1',10);OPT.choice=Q.get('choice')||'';const _w=setInterval(()=>{if(loaded>=total){clearInterval(_w);startRace(true);}},50);}
 
 </script><script id="v164bg">

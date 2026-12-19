@@ -503,7 +503,7 @@ function dom(){if(F.root)return;const r=document.createElement('section');r.id='
  r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);addEventListener('resize',size);
  addEventListener('keydown',e=>onKey(e,true));addEventListener('keyup',e=>onKey(e,false));}
 function onKey(e,d){if(!F.on)return;const c=e.code;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c))e.preventDefault();F.keys[c]=d;
- if(c==='KeyE'||c==='Space'){F.act=d;if(d)F.actQ=.25;}if(d&&c==='KeyP')F.paused=!F.paused;
+ if(c==='KeyE'||c==='Space'){F.act=d;if(d)F.actQ=.25;}if(d&&(c==='KeyP'||(c==='Escape'&&F.root.querySelector('.q9-ld').hidden)))F.paused=!F.paused;
  if(d&&F.hud.dec&&!F.hud.dec.hidden&&F.pickC){if(c==='Digit1')F.pickC('free');if(c==='Digit2')F.pickC('copy');if(c==='Digit3')F.pickC('sabotage');}}
 function hud(dt){F.hudT-=dt;const H=F.hud;
  if(F.hudT<=0){F.hudT=.12;const o=!S.card?'Encuentra la tarjeta de acceso':!S.doorOpen?'Abre la puerta del archivo (este)':!S.hacked?'Hackea la consola del núcleo':S.obj;H.obj.textContent=o;
@@ -514,7 +514,12 @@ function hud(dt){F.hudT-=dt;const H=F.hud;
  if(S.bannerT>0){if(H.ban.hidden||H.ban.dataset.t!==S.banner+S.bannerSub){H.ban.dataset.t=S.banner+S.bannerSub;H.ban.hidden=false;H.ban.textContent=S.banner;if(S.bannerSub){const s=document.createElement('small');s.textContent=S.bannerSub.toUpperCase();H.ban.appendChild(s);}}H.ban.style.opacity=Math.min(1,S.bannerT*2.5);}else if(!H.ban.hidden)H.ban.hidden=true;}
 function size(){if(!F.ren)return;const w=innerWidth,h=innerHeight;F.k=Math.max(1.2,h/F.tgtH);const rw=Math.ceil(w/F.k),rh=Math.ceil(h/F.k);F.ren.setPixelRatio(1);F.ren.setSize(rw,rh,false);
  const V=13.5,asp=w/h;F.cam.left=-V*asp/2;F.cam.right=V*asp/2;F.cam.top=V/2;F.cam.bottom=-V/2;F.cam.updateProjectionMatrix();postSize(rw,rh);if(W&&W.D)W.D.mat.uniforms.sc.value=rh/V;}
-function needThree(cb){if(window.THREE){T=window.THREE;cb();return;}const s=document.createElement('script');s.src=BASE+'three.min.js';s.onload=()=>{T=window.THREE;cb();};s.onerror=()=>end(false);document.head.appendChild(s);}
+function glOK(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){return false;}}
+function ldBack(txt){const ld=F.root.querySelector('.q9-ld');ld.hidden=false;let b=ld.querySelector('[data-back]');if(!b){b=document.createElement('button');b.type='button';b.dataset.back='1';b.style.cssText='margin:14px auto 0;padding:12px 22px;font:700 15px OrionUI,Arial,sans-serif;background:#e0572f;color:#fff;border:0;border-radius:10px;cursor:pointer;pointer-events:auto';b.addEventListener('pointerdown',ev=>ev.stopPropagation());b.onclick=()=>end(false,true);ld.appendChild(b);}b.textContent=txt;}
+function failGL(e){if(!F.on)return;try{console.warn('ORION 3D',e);}catch(_){}F.err=true;cancelAnimationFrame(F.raf);const sp=F.root.querySelector('.q9-ld').querySelector('span');if(sp)sp.textContent='Este navegador no ha podido arrancar los gráficos 3D (WebGL). Activa la aceleración por hardware o prueba otro navegador.';ldBack('Volver al menú');}
+addEventListener('keydown',e=>{if(e.code==='Escape'&&F.on&&F.root&&!F.root.querySelector('.q9-ld').hidden){e.preventDefault();end(false,true);}});
+function needThree(cb){F.err=false;{const ld=F.root.querySelector('.q9-ld'),b=ld.querySelector('[data-back]');if(b)b.remove();}clearTimeout(F.ldT);F.ldT=setTimeout(()=>{if(F.on&&!F.err&&!F.root.querySelector('.q9-ld').hidden)ldBack('Tarda demasiado · volver al menú');},15000);
+ const run=()=>{if(!F.on)return;if(!glOK()){failGL('sin WebGL');return;}try{cb();}catch(e){failGL(e);}};if(window.THREE){T=window.THREE;run();return;}const s=document.createElement('script');s.src=BASE+'three.min.js';s.onload=()=>{T=window.THREE;run();};s.onerror=()=>failGL('three.min.js');document.head.appendChild(s);}
 /* ---------- ciclo ---------- */
 function launch(opt,cb){dom();S=null;F.cb=cb||null;F.on=true;F.paused=false;F.keys={};F.joy=null;F.act=false;F.root.hidden=false;F.root.querySelector('.q9-ld').hidden=false;F.hud.dec.hidden=true;acInit();F.cx=undefined;F.cz=undefined;
  needThree(()=>{if(!F.on)return;
@@ -533,8 +538,8 @@ function loop(t){if(!F.on)return;F.raf=requestAnimationFrame(loop);let dt=F.last
  if(!F.paused&&sdt>0)update(sdt);render(F.paused?0:dt,sdt);hud(dt);
  F.ft=F.ft?lerp(F.ft,dt,.06):dt;F.qT=(F.qT||0)+dt;if(F.qT>1.2){if(F.ft>.021&&F.tgtH>200){F.tgtH-=30;F.qT=0;size();}else if(F.ft<.0172&&F.tgtH<300&&F.qT>4){F.tgtH+=15;F.qT=0;size();}}}
 function qteApply(){const r=F.qteP;F.qteP=null;if(!S||!r)return;if(r==='win'){S.retries++;say('mara','Limpio. Ese robot no volverá a levantarse. Tienes un intento más de margen.',4.2);}else if(r==='fail'){S.retries=Math.max(1,S.retries-1);say('nilo','Te han visto en la entrada, pero has escapado. Vamos con menos margen.',4.2);}}
-function end(win){F.qteP=null;if(!F.on)return;F.on=false;cancelAnimationFrame(F.raf);music(null);F.root.hidden=true;
- const st={win:!!win&&S&&!S.fail,time:Math.round(S?S.t:0),alarms:S?S.alarms:0,takedowns:S?S.takedowns:0,choice:S?S.choice:null,score:S?S.score:0};
+function end(win,ab){clearTimeout(F.ldT);F.qteP=null;if(!F.on)return;F.on=false;cancelAnimationFrame(F.raf);music(null);F.root.hidden=true;
+ const st={aborted:!!ab,win:!ab&&!!win&&S&&!S.fail,time:Math.round(S?S.t:0),alarms:S?S.alarms:0,takedowns:S?S.takedowns:0,choice:S?S.choice:null,score:S?S.score:0};
  try{if(F.sc)F.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();});}catch(e){}const cb=F.cb;F.cb=null;try{cb&&cb(st);}catch(e){console.warn('V162',e);}}
 window.V162={_F:()=>F,launch,qte(r){F.qteP=r;if(S&&F.on&&S.t<2)qteApply();},state:()=>S,get on(){return F.on;},set bot(v){F.bot=!!v;},set botChoice(v){F.botChoice=v;},set god(v){F.god=!!v;},pause(){if(F.on)F.paused=true;},end};
 })();

@@ -13062,7 +13062,7 @@ v91RoomActions=function(){let out=v106RoomBase();const r=v91EnsureSave();
   out=out.replace('▶ Misión 04 · La base enemiga',r.mission04.pending04b?'▶ Misión 04B · Black Vault (reintento)':'▶ Misión 04A/04B · La base enemiga + Black Vault');
   out=out.replace(r.mission04.completions?'Completada · repetir (recompensa reducida)':'Aventura gráfica · sigilo · decisión final',
     r.mission04.pending04b?'04A completada · falta Black Vault, sin repetir la infiltración':r.mission04.completions?'Completada 04A+04B · repetir (recompensa reducida)':'04A sigilo a pie → 04B Black Vault en Orion');
-  out=out.replace('Completa La base enemiga',r.mission04.pending04b?'Completa 04B Black Vault':'Completa 04A y 04B Black Vault');}
+  out=out.replace('Completa La base enemiga',v166Lock05Sub(r));}
  return out;};
 function v106On(){return V106.active&&v91ActiveMission==='mission04b'&&v101Horiz();}
 function v106Count(name){V106.drawCounts[name]=(V106.drawCounts[name]||0)+1;}
@@ -13184,7 +13184,7 @@ v91Action=function(a){
  const r=v91EnsureSave();
  if(a==='mission04b')return v106Briefing();
  if(a==='mission04'&&r.mission04.pending04b)return v106Briefing();
- if(a==='locked-mission05'){v91Message=r.mission04.pending04b?'Misión 05 bloqueada: completa 04B Black Vault.':'Misión 05 bloqueada: completa 04A y 04B Black Vault.';v91Render();return false;}
+ if(a==='locked-mission05'){v91Message=v166Lock05(r);v91Render();return false;}
  return v106ActionBase(a);};
 const v106FinishMissionBase=v91FinishMission;
 v91FinishMission=function(ok=true,reason='completed'){return V106.active&&v91ActiveMission==='mission04b'?v106Finish(ok,reason):v106FinishMissionBase(ok,reason);};
@@ -13291,7 +13291,7 @@ v72CityTick=function(dt){
     const clearance=v101Form()==='caza'?.032:v101Form()==='hybrid'?.048:.065;
     const gr=st.mods&&st.mods.unstable?g.baseR+Math.sin(st.time*2.2+g.phase)*.015:g.r;
     if(Math.abs(h.py-g.y)+clearance<gr){st.passed++;s.score+=350;sound('power');}
-    else{st.missed++;if(h.power.shield>0)h.power.shield--;else if(s.shield>0)s.shield--;else s.health=Math.max(0,s.health-1);h.inv=1.6;V101.hitStop=.05;sound('hit');v106Notice('IMPACTO CONTRA COMPUERTA',1.2);st.burst=.15;}
+    else{st.missed++;v166Crash(st,h,g);st.burst=.2;}
    }}
  }
  for(const cp of [2600,5000,7400])if(h.dist>=cp&&st.checkpoint<cp){st.checkpoint=cp;h.checkpoint=cp;s.shield=Math.min(6,(s.shield||0)+1);v106Notice('CHECKPOINT · ESCUDO +1',1.2);}
@@ -13492,7 +13492,7 @@ function v107Section(d){return d<1800?'costa':d<3600?'tunel':d<5400?'puente':d<6
 const V107_SEC_LABEL={costa:'AUTOPISTA COSTERA',tunel:'TÚNEL DE SERVICIO',puente:'PUENTE ALBA',peaje:'PEAJE · BARRICADAS',jefe:'CAMIÓN FORTALEZA',escape:'SALIDA LIBRE'};
 function v107Briefing(){
  const r=v91EnsureSave();
- if(!v145Open05(r)){v91Message='Misión 05 bloqueada: completa 04A, 04B y 04C Fuga de Neo Tokio.';v91Render();return false;}
+ if(!v145Open05(r)){v91Message=v166Lock05(r);v91Render();return false;}
  const vera=r.mission04.lastChoice==='free'||r.clues.includes('testigo');
  v91OpenHub('bridge');
  v91StartDialogue([
@@ -14668,7 +14668,7 @@ function v109Objective(){
 /* --- briefing sin mira --- */
 v107Briefing=function(){
  const r=v91EnsureSave();
- if(!v145Open05(r)){v91Message='Misión 05 bloqueada: completa 04A, 04B y 04C Fuga de Neo Tokio.';v91Render();return false;}
+ if(!v145Open05(r)){v91Message=v166Lock05(r);v91Render();return false;}
  const vera=r.mission04.lastChoice==='free'||r.clues.includes('testigo');
  v91OpenHub('bridge');
  v91StartDialogue([
@@ -15404,7 +15404,7 @@ function v110FinalRank(st){
 /* --- briefing V110 --- */
 v107Briefing=function(){
  const r=v91EnsureSave();
- if(!v145Open05(r)){v91Message='Misión 05 bloqueada: completa 04A, 04B y 04C Fuga de Neo Tokio.';v91Render();return false;}
+ if(!v145Open05(r)){v91Message=v166Lock05(r);v91Render();return false;}
  const vera=r.mission04.lastChoice==='free'||r.clues.includes('testigo');
  v91OpenHub('bridge');
  v91StartDialogue([
@@ -20744,7 +20744,8 @@ window.__orionPauseAll=function(){
  try{if(window.V151&&window.V151.pause)window.V151.pause();}catch(e){}
  try{if(window.V157&&window.V157.pause)window.V157.pause();}catch(e){}
  try{if(window.V158&&window.V158.pause)window.V158.pause();}catch(e){}
- try{if(window.V162&&window.V162.pause)window.V162.pause();}catch(e){}};
+ try{if(window.V162&&window.V162.pause)window.V162.pause();}catch(e){}
+ try{if(V145.active&&V145.frame&&V145.frame.contentWindow&&V145.frame.contentWindow.NTR)V145.frame.contentWindow.NTR.pause();}catch(e){}};
 window.__V154T={unit:()=>({W,H,dpr:devicePixelRatio,cvw:cv.width,cvcss:cv.clientWidth,K:window.__orionK,mode})};
 
 /* --- hub: la Mision 07 deja de ser un candado --- */
@@ -22395,7 +22396,7 @@ function v119RenderMenu(){const host=document.getElementById('v119Menu');if(!hos
   +'<button type="button" data-p="sel"><strong>Misiones</strong><small>'+done+' de 7 completadas · práctica libre</small></button>'
   +'<button type="button" data-p="arc"><strong>Arcade</strong><small>Campaña clásica, supervivencia y retos</small></button>'
   +'<button type="button" data-a="pilot"'+(p.points?' class="note"':'')+'><strong>Piloto · Nivel '+p.level+'</strong><small>'+(p.points?p.points+(p.points===1?' punto':' puntos')+' de talento por asignar':'Talentos y vínculos')+'</small></button></nav>'
-  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V165</span></footer>';
+  +'<footer><button type="button" data-o="v71OpenHangar">Hangar</button><button type="button" data-o="v71OpenSettings">Ajustes</button><button type="button" data-o="v71OpenHelp">Controles</button><button type="button" data-o="v73CineGallery">Cinemáticas</button><span>'+v71Save.salvage+' salvage · V166</span></footer>';
  else if(v119Page==='sel')body=back+'<h2>Misiones</h2><p class="lead">Practica cualquiera sin mover la campaña. La historia avanza desde la base Céfiro.</p><div class="v119Grid">'
   +V119_SEL.map(q=>{const m=V119_MISSIONS[q.m],st=m.done(r)?'Completada':m.open(r)?'Disponible':'Pendiente en la historia';
    return'<article class="'+(m.done(r)?'done':'')+'"><i class="'+(q.top?'face':'')+'" style="background-image:url('+q.img()+')"></i><div><p><b>'+m.n+'</b> '+st+'</p><h3>'+m.title+'</h3><div>'
@@ -22536,7 +22537,7 @@ v91Action=function(a){if(V157_OPT[a])return v157Launch(a,false);return v157Actio
 function v157Launch(k,direct){const o=V157_OPT[k],M=window[o.mod];if(!M)return false;
  if(!direct){v91ActiveMission=k;v91PendingReturn=false;v91Open=false;v91Dialogue=null;}const hub=document.getElementById('v91Hub');if(hub&&!direct)hub.hidden=true;
  let sus=0;try{if(typeof audio!=='undefined'&&audio&&audio.state==='running'){sus=1;audio.suspend();}}catch(e){}
- return M.launch({},st=>{try{if(sus&&audio)audio.resume();}catch(e){}if(!direct)v91ActiveMission=null;
+ return M.launch({},st=>{try{if(sus&&audio)audio.resume();}catch(e){}if(st&&st.aborted){v166Abort(direct);return;}if(!direct)v91ActiveMission=null;
   const r=v91EnsureSave(),q=v157St(r,k);let res=null;
   if(direct){if(st.win)q.bestScore=Math.max(q.bestScore||0,st.score);try{v91Save();}catch(e){}try{v119RenderMenu();}catch(e){}return;}
   if(st.win){const first=q.completions===0,reward=(first?o.first:o.rep)+st.kills*6;q.completions++;
@@ -22617,9 +22618,9 @@ function v162Launch(direct,noQte){const M=window.V162;if(!M)return false;const r
  const hub=document.getElementById('v91Hub');if(hub&&!direct)hub.hidden=true;
  if(window.ORIONQTE&&window.ORIONQTE.scenes&&!window.ORIONQTE.scenes.m04)window.ORIONQTE.scenes.m04={intro:'m04-intro',win:'m04-win',fail:'m04-fail',qt:3.4,title:'EL FOCO DEL MUELLE'};
  if(!direct&&window.ORIONQTE&&window.ORIONQTE.scenes&&window.ORIONQTE.scenes.m04&&!noQte){
-  return v153Run('m04',()=>v162Launch(direct,true),res=>{try{window.V162.qte(res);}catch(e){}});}
+  return v153Run(v166Q04(r),()=>v162Launch(direct,true),res=>{try{window.V162.qte(res);}catch(e){}});}
  let sus=0;try{if(typeof audio!=='undefined'&&audio&&audio.state==='running'){sus=1;audio.suspend();}}catch(e){}
- return M.launch({},st=>{try{if(sus&&audio)audio.resume();}catch(e){}if(!direct)v91ActiveMission=null;
+ return M.launch({},st=>{try{if(sus&&audio)audio.resume();}catch(e){}if(st&&st.aborted){v166Abort(direct);return;}if(!direct)v91ActiveMission=null;
   const r=v91EnsureSave(),q=v162S(r);
   if(direct){if(st.win)q.bestScore=Math.max(q.bestScore||0,st.score);try{v91Save();}catch(e){}try{v119RenderMenu();}catch(e){}return;}
   let res=null;const ch=st.choice||'free',name=ch==='copy'?'Copiar la lista':ch==='sabotage'?'Sabotaje':'Liberar a Vera';
@@ -22658,16 +22659,16 @@ for(const [k,src] of [['body','assets/v165/boss-body.webp'],['fire','assets/v165
 function v165Rng(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return (x-1)/2147483646;};}
 function v165Gates(route){const R=v165Rng(route==='duct'?7:13),out=[],B=V165.bossD,wide=route==='hangar'?.025:0;
  let d=800,i=0,lastY=.5;
- while(d<B-450){const k=d/B,r=.165-.06*k+wide;
+ while(d<B-450){const k=d/B,r=.17-.055*k+wide;
   let y=clamp(lastY+(R()<.5?-1:1)*(.14+R()*.2),.27,.72);
   const amp=k>.4?(.05+R()*.07)*Math.min(1,(k-.3)/.6):0;
   y=clamp(y,.26+amp,.74-amp);
   out.push([Math.round(d),+y.toFixed(3),+r.toFixed(3),+amp.toFixed(3),+(.8+R()*.7).toFixed(2),0]);lastY=y;
-  if(i%4===3&&k>.25){const y2=clamp(y+(y<.5?1:-1)*(.2+R()*.08),.26,.74);d+=240;out.push([Math.round(d),+y2.toFixed(3),+(r+.012).toFixed(3),0,1,0]);lastY=y2;}
-  d+=620-290*k+R()*60;i++;}
+  if(i%4===3&&k>.25){const y2=clamp(y+(y<.5?1:-1)*(.2+R()*.08),.26,.74);d+=340;out.push([Math.round(d),+y2.toFixed(3),+(r+.012).toFixed(3),0,1,0]);lastY=y2;}
+  d+=800-260*k+R()*80;i++;}
  let e=B+800;const E=B+V165.escLen-400;
  while(e<E){let y=clamp(lastY+(R()<.5?-1:1)*(.16+R()*.18),.28,.7);const amp=.035+R()*.045;y=clamp(y,.26+amp,.74-amp);
-  out.push([Math.round(e),+y.toFixed(3),+(.14+wide).toFixed(3),+amp.toFixed(3),+(1.1+R()*.6).toFixed(2),1]);lastY=y;e+=560+R()*140;}
+  out.push([Math.round(e),+y.toFixed(3),+(.14+wide).toFixed(3),+amp.toFixed(3),+(1.1+R()*.6).toFixed(2),1]);lastY=y;e+=720+R()*140;}
  return out;}
 V106_GATES.duct=v165Gates('duct');V106_GATES.hangar=v165Gates('hangar');
 function v165Q(st){if(!st.v165)st.v165={combo:0,best:0,fire:-.34,deb:[],xp:[],debT:1.4,xpT:0,hurt:0,embers:[],escD0:null,pct:0,won:false,winT:0,sec:0,scr:.3,boomT:0,lastXp:0};return st.v165;}
@@ -22687,7 +22688,7 @@ function v165Escape(st,h,dt){const q=v165Q(st);
  if(run>=V165.escLen){q.won=true;q.winT=0;st.burst=.5;v106Notice('¡FUERA DE LA CÁMARA NEGRA!',2);try{sound('explodeBig');}catch(e){}V119.shake=1;return false;}
  q.fire=Math.min(.6,q.fire+(.03+.022*prog)*dt);
  const near=clamp((q.fire-(h.px-.32))/.32,0,1);
- V119.shake=Math.max(V119.shake||0,.18+.3*near);
+ V119.shake=Math.max(V119.shake||0,.05+.25*near);
  q.hurt=Math.max(0,q.hurt-dt);
  if(q.fire>h.px-.045&&q.hurt<=0){q.hurt=.75;if(h.inv<=0)v165Hurt(h,'¡EL FUEGO TE ALCANZA!');}
  /* cascotes del techo (aviso rojo y caen) */
@@ -22821,6 +22822,44 @@ v97DrawCity=function(){v165DrawCityBase();
    ctx.fillStyle='#3a1208';ctx.fillRect(bx,by,bw,6);ctx.fillStyle='#ffb14a';ctx.fillRect(bx,by,bw*q.pct/100,6);}
   if(q.won){ctx.fillStyle='rgba(255,240,220,'+clamp(q.winT*1.1,0,.9)+')';ctx.fillRect(0,0,W,H);}}
  if(q.combo>=2&&st.stage!=='boss'&&!window.__pad){ctx.fillStyle='#ffd08a';ctx.font='900 '+(14+Math.min(6,q.combo)*2)+'px OrionUI,Arial';ctx.textAlign='right';ctx.fillText('CADENA ×'+q.combo,W-20,H*.2);}};
+
+/* ===== V166 · arreglos de continuidad ===== */
+function v166Abort(direct){if(!direct)v91ActiveMission=null;
+ if(direct){try{v119RenderMenu();}catch(e){}return;}
+ try{v91OpenHub('bridge');v91StartDialogue([{who:'nilo',text:'No he podido arrancar los gráficos 3D de esta misión en este navegador. Activa la aceleración por hardware o prueba otro navegador. Tu progreso no ha cambiado.'}],[{id:'ok',label:'Volver al puente'}],()=>v91CloseDialogue());}catch(e){}}
+function v166Lock05(r){return !v162Done(r)?'Misión 05 bloqueada: completa la Misión 04 · La base enemiga.':'Misión 05 bloqueada: completa la 04C · Fuga de Neo Tokio.';}
+
+/* ===== V166 · horizontal en móvil: arrastre relativo (la nave sigue al dedo) en vez de joystick con inercia ===== */
+const V166D={id:null,x:0,y:0,dx:0,dy:0};
+addEventListener('pointermove',e=>{const d=V166D;if(typeof pads==='undefined'||pads.flight.id===null||e.pointerId!==pads.flight.id){d.id=null;return;}
+ if(d.id!==e.pointerId){d.id=e.pointerId;d.x=e.clientX;d.y=e.clientY;return;}d.dx+=e.clientX-d.x;d.dy+=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;},true);
+function v166DragOn(){const c=s&&s.city;return !!(c&&c.horiz&&c.h&&mode==='play'&&typeof touchLayout==='function'&&touchLayout()&&!(typeof v77IsTank==='function'&&v77IsTank()));}
+const v166TickBase=v72CityTick;
+v72CityTick=function(dt){if(!v166DragOn())return v166TickBase(dt);
+ const f=pads.flight,sx=f.x,sy=f.y;f.x=0;f.y=0;let r;try{r=v166TickBase(dt);}finally{f.x=sx;f.y=sy;}
+ if(!v166DragOn())return r;const h=s.city.h,d=V166D,form=typeof V97!=='undefined'?V97.form:'caza',k=form==='mecha'?1.15:form==='hybrid'?1.3:1.45;
+ const ddx=d.dx/innerWidth*k,ddy=d.dy/innerHeight*k*1.15;d.dx=0;d.dy=0;
+ if(ddx||ddy){const fy=typeof v95FloorY==='function'?v95FloorY()/H:.86;h.px=clamp(h.px+ddx,(window.__pad&&W>H?.22:.08),.55);h.py=clamp(h.py+ddy,.14,Math.min(.855,fy-.035));}
+ V101.vx=0;V101.vy=0;if(typeof v97Bank==='function'&&dt>0){V97.bank=v97Bank(clamp(ddy/dt,-1.2,1.2),V97.bank);}
+ return r;};
+/* ===== V166 · 04B: chocar contra un paso es morir (explosión, −1 casco y repites ese paso) ===== */
+function v166Crash(st,h,g){const q=v165Q(st);s.health=Math.max(0,s.health-1);q.combo=0;
+ V101.hitStop=Math.max(V101.hitStop,.2);V119.shake=1;try{sound('explodeBig');}catch(e){}try{v71Vibrate([70,40,90]);}catch(e){}
+ v165AddXp(q,h.px,h.py,.32,.75);h.fx.push({type:'explosion-big',x:h.px,y:h.py,t:.8,s:.3,_age:0});V165H.flash=.18;
+ h.hostile=[];h.inv=2.2;
+ if(s.health<=1){q.failT=1.1;v106Notice('NAVE DESTRUIDA',2);return;}
+ if(st.stage==='approach'){h.dist=Math.max(0,g.d-700);for(const gg of st.gates)if(!gg.esc&&gg.d>=g.d)gg.done=false;h.enemies=[];}
+ h.py=clamp(g.y,.2,.78);v106Notice('¡HAS CHOCADO! · CASCO −1 · REPITE EL PASO',1.8);}
+const v166FailTick=v72CityTick;
+v72CityTick=function(dt){if(typeof v106On==='function'&&v106On()&&V106.run&&V106.run.v165&&V106.run.v165.failT>0){const q=V106.run.v165;q.failT-=dt;V101.hitStop=Math.max(V101.hitStop,.05);if(q.failT<=0){q.failT=0;v106Finish(false,'nave destruida');return;}}return v166FailTick(dt);};
+
+/* ===== V166 · escenas QTE nuevas (clips de Iván): 04C, 03B, 06B y tanque; variantes en 01, 04 y 06 ===== */
+{const b=v145Launch;v145Launch=function(direct=false){if(direct)return b(direct);return v153Run('m04c',()=>b(direct),()=>{});};window.v145Launch=v145Launch;}
+{const b=v157Launch;v157Launch=function(k,direct){const key=k==='mission03b'?'m03b':k==='mission06b'?'m06b':null;if(direct||!key)return b(k,direct);return v153Run(key,()=>b(k,direct),()=>{});};}
+{const b=v121Launch;v121Launch=function(...a){return v153Run('tank',()=>b(...a),()=>{});};}
+const V166Q={n:0};
+function v166Q04(r){const free=r&&r.mission04&&r.mission04.lastChoice==='free'&&v162S(r).completions>0;if(!free)return 'm04';V166Q.n++;return V166Q.n%2===0?'m04v':'m04';}
+function v166Lock05Sub(r){return !v162Done(r)?'Completa La base enemiga':'Completa 04C · Fuga de Neo Tokio';}
 /* pantalla de carga: el primer gesto ya enciende el sonido */
 window.addEventListener('orion:start',()=>{unlock();sound('transform');},{once:true});
 
@@ -25141,7 +25180,15 @@ const SC={
  m01:{intro:'m01-intro',win:'m01-win',fail:'fail-cockpit',qt:3.7,title:'EMBOSCADA A LA SALIDA'},
  m03:{intro:'m03-intro',win:'m03-win',fail:'fail-cockpit',qt:3.7,title:'LLUVIA DE MISILES'},
  m05:{intro:'m05-intro',win:'m05-win',fail:'fail-road',qt:4.0,title:'EL BLINDADO'},
- m06:{intro:'m06-intro',win:'m06-win',fail:'fail-cockpit',qt:3.4,title:'TRAICIÓN'}};
+ m06:{intro:'m06-intro',win:'m06-win',fail:'fail-cockpit',qt:3.4,title:'TRAICIÓN',alt:[{intro:'q04-intro',win:'q04-win',fail:'fail-cockpit',qt:2.4,title:'MARA TE CUBRE',act:'¡MARA!'}]},
+ m04c:{intro:'q07-intro',win:'q07-win',fail:'fail-road',qt:2.3,title:'DUELO CON ISI',act:'¡ESQUIVA!',alt:[{intro:'q08-intro',win:'q08-win',fail:'fail-road',qt:2.5,title:'LA CURVA DE NEÓN',act:'¡CONTRAVOLANTE!'}]},
+ m03b:{intro:'q03-intro',win:'q03-win',fail:'fail-cockpit',qt:2.4,title:'TRANSFORMACIÓN',act:'¡TRANSFORMA!'},
+ m06b:{intro:'q02-intro',win:'q02-win',fail:'fail-cockpit',qt:2.4,title:'LLUVIA DE MISILES',act:'¡ESQUIVA!',alt:[{intro:'q06-intro',win:'q06-win',fail:'fail-cockpit',qt:2.4,title:'HUIDA DE LA FLOTA',act:'¡BOOST!'},{intro:'q11-intro',win:'q11-win',fail:'fail-cockpit',qt:2.5,title:'EL NÚCLEO DEL PORTAAVIONES',act:'¡FUEGO!'}]},
+ tank:{intro:'q09-intro',win:'q09-win',fail:'fail-road',qt:2.1,title:'SALTO SOBRE EL CAMIÓN',act:'¡SALTA!'},
+ m04v:{intro:'q10-intro',win:'q10-win',fail:'m04-fail',qt:2.5,title:'EL CONO ROJO',act:'¡QUIETA!'}};
+SC.m01.alt=[{intro:'q01-intro',win:'q01-win',fail:'fail-cockpit',qt:2.4,title:'LA COMPUERTA SE CIERRA',act:'¡BOOST!'}];
+const CNT={};
+function pick(key){const b=SC[key];if(!b)return null;const all=[b,...(b.alt||[])];const n=CNT[key]=(CNT[key]||0)+1;return all[(n-1)%all.length];}
 const Q={root:null,cv:null,c:null,v:{},on:false,cb:null,ph:'',t:0,ring:0,dir:1,dur:.9,res:'',grade:'',raf:0,last:0,bot:false,sc:null,W:960,H:540,dpr:1,port:false,canSkip:false};
 let AC=null;const BUF={};
 function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();
@@ -25180,7 +25227,7 @@ function vid(k){let v=Q.v[k];if(!v){v=document.createElement('video');v.classNam
  v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.addEventListener('error',()=>{v._bad=1;});Q.root.insertBefore(v,Q.cv);Q.v[k]=v;}return v;}
 function show(k){for(const n of ['intro','win','fail']){const v=Q.v[n];if(!v)continue;if(n===k){v.classList.add('on');v.playbackRate=1;try{v.currentTime=0;}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{});}
  else{v.classList.remove('on');try{v.pause();}catch(e){}}}}
-function play(key,opt,cb){const sc=SC[key];if(!sc){if(cb)cb(null);return false;}dom();ac();size();
+function play(key,opt,cb){const sc=pick(key);if(!sc){if(cb)cb(null);return false;}dom();ac();size();
  Q.sc=sc;Q.cb=cb||null;Q.on=true;Q.canSkip=!!(opt&&opt.seen);Q.root.querySelector('.skip').hidden=!Q.canSkip;
  for(const k of ['intro','win','fail']){const v=vid(k);v._bad=0;v.classList.remove('on');v.src=A+sc[k]+ext();try{v.load();}catch(e){}}
  qoff();Q.flash=0;Q.root.hidden=false;Q.ph='load';Q.t=0;Q.res='';Q.grade='';Q.last=0;cancelAnimationFrame(Q.raf);Q.raf=requestAnimationFrame(loop);return true;}
@@ -25217,7 +25264,7 @@ function draw(){const c=Q.c,W=Q.W,H=Q.H;c.setTransform(Q.dpr*innerWidth/W,0,0,Q.
   c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(cx,cy,R,0,6.283);c.stroke();
   const rr=R+(1-Q.ring)*170;c.strokeStyle=Q.ring>.9&&Q.ring<1.1?'#8dffd8':'#ff4d6d';c.lineWidth=4;c.beginPath();c.arc(cx,cy,Math.max(R*.5,rr),0,6.283);c.stroke();c.restore();
   txt(Q.dir<0?'◀':'▶','italic 900 64px OrionDisplay,Impact,sans-serif','#fff',cx,cy+2,200,0);
-  txt('¡AHORA!','italic 900 54px OrionDisplay,Impact,sans-serif','#fff6dc',W/2,Q.port?H*.3:H*.3,W-40,9);
+  txt(Q.sc.act||'¡AHORA!','italic 900 54px OrionDisplay,Impact,sans-serif','#fff6dc',W/2,Q.port?H*.3:H*.3,W-40,9);
   if(!document.body.classList.contains('v73-touch'))txt('◀ ▶  o  A / D','600 14px OrionUI,Arial,sans-serif','rgba(220,235,255,.8)',W/2,H-24,W-40,4);}
  if((Q.ph==='win'||Q.ph==='fail')&&Q.t<1.4){const t=Q.ph==='win'?(Q.grade==='perfect'?'¡PERFECTO!':'¡BIEN!'):'¡FALLO!';
   txt(t,'italic 900 64px OrionDisplay,Impact,sans-serif',Q.ph==='fail'?'#ff4d6d':'#fff6dc',W/2,Q.port?H*.3:H*.3,W-40,10);}}

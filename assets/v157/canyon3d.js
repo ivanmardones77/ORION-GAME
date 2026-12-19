@@ -392,7 +392,12 @@ function drawCock(){const c=F.cockC;if(!c)return;const w=Math.max(160,Math.round
  for(let i=0;i<8;i++){g.fillStyle=i%3?'#ffb347':'#8dffb0';g.fillRect(w*.45+i*w*.014,h*.86,2,2);}
  g.strokeStyle='rgba(141,255,216,.8)';g.beginPath();g.moveTo(w*.5-6,h*.5);g.lineTo(w*.5-2,h*.5);g.moveTo(w*.5+2,h*.5);g.lineTo(w*.5+6,h*.5);g.moveTo(w*.5,h*.5-6);g.lineTo(w*.5,h*.5-2);g.moveTo(w*.5,h*.5+2);g.lineTo(w*.5,h*.5+6);g.stroke();}
 function size(){if(!F.ren)return;drawCock();const w=innerWidth,h=innerHeight;F.k=Math.max(1.25,h/(F.tgtH||260));F.ren.setPixelRatio(1);F.ren.setSize(Math.ceil(w/F.k),Math.ceil(h/F.k),false);postSize(Math.ceil(w/F.k),Math.ceil(h/F.k));F.cam.aspect=w/h;F.cam.updateProjectionMatrix();F.psc=(Math.ceil(h/F.k)/2)/Math.tan(29*Math.PI/180);if(W&&W.pools)for(const q of W.pools)q.mat.uniforms.sc.value=F.psc;}
-function needThree(cb){if(window.THREE){T=window.THREE;cb();return;}const s=document.createElement('script');s.src=BASE+'three.min.js';s.onload=()=>{T=window.THREE;cb();};s.onerror=()=>end(false);document.head.appendChild(s);}
+function glOK(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){return false;}}
+function ldBack(txt){const ld=F.root.querySelector('.q7-ld');ld.hidden=false;let b=ld.querySelector('[data-back]');if(!b){b=document.createElement('button');b.type='button';b.dataset.back='1';b.style.cssText='margin:14px auto 0;padding:12px 22px;font:700 15px OrionUI,Arial,sans-serif;background:#e0572f;color:#fff;border:0;border-radius:10px;cursor:pointer;pointer-events:auto';b.addEventListener('pointerdown',ev=>ev.stopPropagation());b.onclick=()=>end(false,true);ld.appendChild(b);}b.textContent=txt;}
+function failGL(e){if(!F.on)return;try{console.warn('ORION 3D',e);}catch(_){}F.err=true;cancelAnimationFrame(F.raf);const sp=F.root.querySelector('.q7-ld').querySelector('span');if(sp)sp.textContent='Este navegador no ha podido arrancar los gráficos 3D (WebGL). Activa la aceleración por hardware o prueba otro navegador.';ldBack('Volver al menú');}
+addEventListener('keydown',e=>{if(e.code==='Escape'&&F.on&&F.root&&!F.root.querySelector('.q7-ld').hidden){e.preventDefault();end(false,true);}});
+function needThree(cb){F.err=false;{const ld=F.root.querySelector('.q7-ld'),b=ld.querySelector('[data-back]');if(b)b.remove();}clearTimeout(F.ldT);F.ldT=setTimeout(()=>{if(F.on&&!F.err&&!F.root.querySelector('.q7-ld').hidden)ldBack('Tarda demasiado · volver al menú');},15000);
+ const run=()=>{if(!F.on)return;if(!glOK()){failGL('sin WebGL');return;}try{cb();}catch(e){failGL(e);}};if(window.THREE){T=window.THREE;run();return;}const s=document.createElement('script');s.src=BASE+'three.min.js';s.onload=()=>{T=window.THREE;run();};s.onerror=()=>failGL('three.min.js');document.head.appendChild(s);}
 /* ---------- ciclo ---------- */
 function launch(opt,cb){dom();F.cb=cb||null;F.on=true;F.paused=false;F.keys={};F.drag=null;F.misHeld=false;F.root.hidden=false;F.root.querySelector('.q7-ld').hidden=false;acInit();
  needThree(()=>{if(!F.on)return;
@@ -599,8 +604,8 @@ function hud(dt){F.hudT-=dt;const H=F.hud;
   H.radio.querySelector('img').src=P[S.talk.who]||'';H.radio.querySelector('b').textContent={mara:'Mara Venn',nilo:'Nilo',sora:'Sora'}[S.talk.who]||'';H.radio.querySelector('span').textContent=S.talk.text;}}else if(!H.radio.hidden)H.radio.hidden=true;
  if(S.bannerT>0){if(H.ban.hidden||H.ban.dataset.t!==S.banner+S.bannerSub){H.ban.dataset.t=S.banner+S.bannerSub;H.ban.hidden=false;H.ban.textContent=S.banner;if(S.bannerSub){const s=document.createElement('small');s.textContent=S.bannerSub.toUpperCase();H.ban.appendChild(s);}}H.ban.style.opacity=Math.min(1,S.bannerT*2.5);}else if(!H.ban.hidden)H.ban.hidden=true;}
 /* ---------- fin ---------- */
-function end(win){if(!F.on)return;F.on=false;cancelAnimationFrame(F.raf);music(null);F.root.hidden=true;
- const st={win:!!win&&S&&!S.fail,time:Math.round(S?S.t:0),kills:S?S.kills:0,dodges:S?S.dodges:0,hits:S?S.hits:0,score:S?S.score:0,hull:S?Math.max(0,Math.round(S.hull)):0};
+function end(win,ab){clearTimeout(F.ldT);if(!F.on)return;F.on=false;cancelAnimationFrame(F.raf);music(null);F.root.hidden=true;
+ const st={aborted:!!ab,win:!ab&&!!win&&S&&!S.fail,time:Math.round(S?S.t:0),kills:S?S.kills:0,dodges:S?S.dodges:0,hits:S?S.hits:0,score:S?S.score:0,hull:S?Math.max(0,Math.round(S.hull)):0};
  try{if(F.sc){F.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();});}}catch(e){}
  const cb=F.cb;F.cb=null;try{cb&&cb(st);}catch(e){console.warn('V157',e);}}
 window.V157={launch,state:()=>S,get on(){return F.on;},set bot(v){F.bot=!!v;},pause(){if(F.on)F.paused=true;},end,jump(s){if(S)S.s=s;}};
