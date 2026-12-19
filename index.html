@@ -13297,7 +13297,7 @@ v72CityTick=function(dt){
  for(const cp of [2600,5000,7400])if(h.dist>=cp&&st.checkpoint<cp){st.checkpoint=cp;h.checkpoint=cp;s.shield=Math.min(6,(s.shield||0)+1);v106Notice('CHECKPOINT · ESCUDO +1',1.2);}
  if(st.stage==='escape'){if(v165Escape(st,h,dt))return;
  }
- if(s.health<=1&&h.inv<=0){v106Finish(false,'daños críticos');return;}
+ if(s.health<=0&&h.inv<=0){v106Finish(false,'daños críticos');return;}
 };
 /* Image assets are embedded at build; parallax layers are separate crops. */
 const V106_ART={"tunnel":"assets/v106_art/tunnel.webp","upper":"assets/v106_art/upper.webp","lower":"assets/v106_art/lower.webp","shield":"assets/v106_art/shield.webp","core":"assets/v106_art/core.webp","gun":"assets/v106_art/gun.webp","morph-1":"assets/v106_art/morph-1.webp","morph-2":"assets/v106_art/morph-2.webp","morph-3":"assets/v106_art/morph-3.webp","morph-4":"assets/v106_art/morph-4.webp"};
@@ -22847,9 +22847,9 @@ function v166Crash(st,h,g){const q=v165Q(st);s.health=Math.max(0,s.health-1);q.c
  V101.hitStop=Math.max(V101.hitStop,.2);V119.shake=1;try{sound('explodeBig');}catch(e){}try{v71Vibrate([70,40,90]);}catch(e){}
  v165AddXp(q,h.px,h.py,.32,.75);h.fx.push({type:'explosion-big',x:h.px,y:h.py,t:.8,s:.3,_age:0});V165H.flash=.18;
  h.hostile=[];h.inv=2.2;
- if(s.health<=1){q.failT=1.1;v106Notice('NAVE DESTRUIDA',2);return;}
+ if(s.health<=0){q.failT=1.1;v106Notice('NAVE DESTRUIDA',2);return;}
  if(st.stage==='approach'){h.dist=Math.max(0,g.d-700);for(const gg of st.gates)if(!gg.esc&&gg.d>=g.d)gg.done=false;h.enemies=[];}
- h.py=clamp(g.y,.2,.78);v106Notice('¡HAS CHOCADO! · CASCO −1 · REPITE EL PASO',1.8);}
+ h.py=clamp(g.y,.2,.78);v106Notice(st.stage==='approach'?'¡HAS CHOCADO! · CASCO −1 · REPITE EL PASO':'¡HAS CHOCADO! · CASCO −1 · ¡SIGUE!',1.8);}
 const v166FailTick=v72CityTick;
 v72CityTick=function(dt){if(typeof v106On==='function'&&v106On()&&V106.run&&V106.run.v165&&V106.run.v165.failT>0){const q=V106.run.v165;q.failT-=dt;V101.hitStop=Math.max(V101.hitStop,.05);if(q.failT<=0){q.failT=0;v106Finish(false,'nave destruida');return;}}return v166FailTick(dt);};
 
@@ -22859,6 +22859,13 @@ v72CityTick=function(dt){if(typeof v106On==='function'&&v106On()&&V106.run&&V106
 {const b=v121Launch;v121Launch=function(...a){return v153Run('tank',()=>b(...a),()=>{});};}
 const V166Q={n:0};
 function v166Q04(r){const free=r&&r.mission04&&r.mission04.lastChoice==='free'&&v162S(r).completions>0;if(!free)return 'm04';V166Q.n++;return V166Q.n%2===0?'m04v':'m04';}
+
+/* ===== V166b · modo a pantalla completa activo (04C, QTE, 3D, duelo): lo de detrás queda inerte y Tab no se escapa al menú ===== */
+setInterval(()=>{const ids=['v145Root','v153','v157','v158','v162','v151'];let act=null;
+ for(const id of ids){const e=document.getElementById(id);if(e&&!e.hidden&&getComputedStyle(e).display!=='none'){act=e;break;}}
+ for(const el of document.body.children){if(el===act||el.id==='v154Rot'||el.tagName==='SCRIPT'||el.tagName==='STYLE')continue;
+  if(act){if(!el.inert){el.inert=true;el.dataset.v166i='1';}}else if(el.dataset.v166i){el.inert=false;delete el.dataset.v166i;}}
+ if(act&&document.activeElement&&!act.contains(document.activeElement)&&document.activeElement!==document.body){try{document.activeElement.blur();}catch(e){}}},200);
 function v166Lock05Sub(r){return !v162Done(r)?'Completa La base enemiga':'Completa 04C · Fuga de Neo Tokio';}
 /* pantalla de carga: el primer gesto ya enciende el sonido */
 window.addEventListener('orion:start',()=>{unlock();sound('transform');},{once:true});

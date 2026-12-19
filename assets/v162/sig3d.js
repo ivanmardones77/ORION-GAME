@@ -282,7 +282,7 @@ function astar(sc,sr,ec,er){const key=(c,r)=>r*MW+c;const open=[[sc,sr,0,0]],g=n
 const PR=.45;
 function moveBody(o,dx,dz){const nx=o.x+dx;if(!solidAt(nx+Math.sign(dx)*PR,o.z-PR*.8)&&!solidAt(nx+Math.sign(dx)*PR,o.z+PR*.8))o.x=nx;const nz=o.z+dz;if(!solidAt(o.x-PR*.8,nz+Math.sign(dz)*PR)&&!solidAt(o.x+PR*.8,nz+Math.sign(dz)*PR))o.z=nz;}
 function noise(x,z,r){S.noise.push({x,z,r,t:0});for(const g of S.G){if(g.down||g.state==='alert')continue;if(Math.hypot(g.x-x,g.z-z)<r){g.sus=Math.max(g.sus,.45);g.state='curious';g.lastX=x;g.lastZ=z;g.searchT=4;}}}
-function captured(){if(S.caught)return;S.caught=true;sfx('hit',.9);S.flash=.6;kick(.11,.8,.1);vib([60,40,90]);burst(S.x,1.4,S.z,[1,.35,.35],18,3);banner('¡TE HAN ATRAPADO!',S.retries>0?'vuelves al último punto seguro':'',2.2);setTimeout(()=>{if(!S||!F.on)return;if(S.retries>0){S.retries--;restore();}else{S.fail=true;S.done=true;S.endT=.5;}},1600);}
+function captured(){if(S.caught)return;S.caught=true;sfx('hit',.9);S.flash=.6;kick(.11,.8,.1);vib([60,40,90]);burst(S.x,1.4,S.z,[1,.35,.35],18,3);banner('¡TE HAN ATRAPADO!',S.retries>0?'vuelves al último punto seguro':'',2.2);const run=S;setTimeout(()=>{if(!S||!F.on||S!==run)return;if(S.retries>0){S.retries--;restore();}else{S.fail=true;S.done=true;S.endT=.5;}},1600);}
 function checkpoint(){S.cp={x:S.x,z:S.z,card:S.card,doorOpen:S.doorOpen,hacked:S.hacked,choice:S.choice,cellOpen:S.cellOpen,veraFollow:S.veraFollow,G:S.G.map(g=>({down:g.down}))};}
 function restore(){const c=S.cp;S.x=c.x;S.z=c.z;S.card=c.card;S.doorOpen=c.doorOpen;S.hacked=c.hacked;S.choice=c.choice;S.cellOpen=c.cellOpen;S.veraFollow=c.veraFollow;
  for(const g of S.G){F.sc.remove(g.mesh);if(g.mesh.blob)F.sc.remove(g.mesh.blob);}freshGuards();S.G.forEach((g,i)=>{if(c.G[i]&&c.G[i].down){g.down=true;g.state='down';}});S.alarm=0;S.caught=false;S.grace=2.5;for(const c of S.C)c.sus=0;if(S.vera){S.vera.x=S.x-1;S.vera.z=S.z;}
@@ -360,7 +360,7 @@ function decision(){F.paused=true;const box=F.hud.dec;box.hidden=false;sfx('radi
   else{say('nilo','Sabotaje hecho: cámaras fuera y luces al mínimo. Aprovecha la oscuridad.',4.4);S.camsOff=true;S.dark=true;S.lamps=false;}
   S.obj=c==='free'?'Libera a Vera y llévala al muelle':'Llega a la moto del muelle';};
  box.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.c)pickC(b.dataset.c);};F.pickC=pickC;
- if(F.bot)setTimeout(()=>pickC(F.botChoice||'free'),300);}
+ if(F.bot){const run=S;setTimeout(()=>{if(S===run&&F.on)pickC(F.botChoice||'free');},300);}}
 /* ---------- piloto automático (pruebas) ---------- */
 function bot(dt){let goal=null;
  if(!S.card)goal=find('k');else if(!S.hacked)goal=find('t');else if(S.choice==='free'&&!S.cellOpen)goal=W.cellRC.slice();else goal=find('e');
