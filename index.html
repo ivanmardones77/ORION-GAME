@@ -22846,7 +22846,7 @@ function v166Lock05(r){return !v162Done(r)?'Misión 05 bloqueada: completa la Mi
 const V166D={id:null,x:0,y:0,dx:0,dy:0};
 addEventListener('pointermove',e=>{const d=V166D;if(typeof pads==='undefined'||pads.flight.id===null){d.id=null;return;}if(e.pointerId!==pads.flight.id)return; /* V169: el dedo de FUEGO no reinicia el arrastre */
  if(d.id!==e.pointerId){d.id=e.pointerId;d.x=e.clientX;d.y=e.clientY;return;}d.dx+=e.clientX-d.x;d.dy+=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;},true);
-function v166DragOn(){const c=s&&s.city;return !!(c&&c.horiz&&c.h&&mode==='play'&&typeof touchLayout==='function'&&touchLayout()&&!(typeof v77IsTank==='function'&&v77IsTank()));}
+function v166DragOn(){if(!window.__ORION_DRAG)return false;const c=s&&s.city;return !!(c&&c.horiz&&c.h&&mode==='play'&&typeof touchLayout==='function'&&touchLayout()&&!(typeof v77IsTank==='function'&&v77IsTank()));}
 const v166TickBase=v72CityTick;
 v72CityTick=function(dt){if(!v166DragOn())return v166TickBase(dt);
  const f=pads.flight,sx=f.x,sy=f.y;f.x=0;f.y=0;let r;try{r=v166TickBase(dt);}finally{f.x=sx;f.y=sy;}
@@ -22906,6 +22906,23 @@ function v166Lock05Sub(r){return !v162Done(r)?'Completa La base enemiga':'Comple
   const sd=g.mapping==='standard';let gx=dz(g.axes[0]||0)+(sd&&bt(g,15)?1:0)-(sd&&bt(g,14)?1:0);
   if(edge(g,1,'b1'))v121Missile();if(edge(g,3,'b3')||edge(g,5,'b5'))v121Ram();if(edge(g,9,'b9'))v121Pause();
   return{x:gx?clamp(gx,-1,1):o.x,up:o.up||bt(g,0)||bt(g,12)||(g.axes[1]||0)<-.6,fire:o.fire||bt(g,2)||bt(g,7)};};}})();
+/* V172: diagnóstico de controles: añade ?diag=1 a la URL */
+(function(){if(!/[?&]diag=1/.test(location.search))return;const L=[];const push=t=>{L.unshift((performance.now()/1000).toFixed(1)+' '+t);L.length=Math.min(L.length,9);};
+ const tg=e=>{const x=e.target;return x&&x.nodeType===1?(x.id||String(x.className||x.tagName).split(' ')[0]).slice(0,18):'?';};
+ for(const ev of ['pointerdown','pointerup','pointercancel','lostpointercapture'])addEventListener(ev,e=>push(ev.replace('pointer','p').replace('lostpointercapture','lostcap')+' '+e.pointerType+'#'+e.pointerId+' '+tg(e)),true);
+ let mv=0;addEventListener('pointermove',()=>{mv++;},true);addEventListener('touchstart',e=>push('touchstart '+e.touches.length+' '+tg(e)),{capture:true,passive:true});
+ addEventListener('keydown',e=>{if(!e.repeat)push('key '+e.code+(e.defaultPrevented?' (prev)':''));},true);addEventListener('blur',()=>push('blur ventana'));
+ const box=document.createElement('pre');box.id='v172diag';box.style.cssText='position:fixed;z-index:2147483647;left:4px;top:40px;margin:0;max-width:62vw;padding:6px 8px;background:rgba(0,0,0,.78);color:#7dffb0;font:11px/1.25 monospace;pointer-events:none;white-space:pre-wrap';
+ const add=()=>{if(document.body&&!box.isConnected)document.body.appendChild(box);};
+ setInterval(()=>{add();let o='';try{const c=typeof s!=='undefined'&&s&&s.city,h=c&&c.h,f=typeof pads!=='undefined'?pads.flight:null;
+  let gp='-';try{const a=navigator.getGamepads?navigator.getGamepads():[];gp=Array.from(a||[]).filter(Boolean).length+'';}catch(e){gp='err';}
+  o='ORION V172 diag · '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio+' · táctil '+(typeof touchLayout==='function'?touchLayout():'?')+' · coarse '+matchMedia('(pointer:coarse)').matches+'\n'
+   +'modo '+(typeof mode!=='undefined'?mode:'?')+' · horiz '+(typeof v101Horiz==='function'?v101Horiz():'?')+' · arrastre '+(typeof v166DragOn==='function'?v166DragOn():'?')+' · pausa '+(s&&s.paused?1:0)+'\n'
+   +'nave '+(h?h.px.toFixed(3)+','+h.py.toFixed(3):'-')+' · v '+(typeof V101!=='undefined'?V101.vx.toFixed(2)+','+V101.vy.toFixed(2):'-')+'\n'
+   +'teclas ['+(typeof keys!=='undefined'?[...keys].join(' '):'?')+'] · mandos '+gp+'\n'
+   +'pad vuelo id '+(f?f.id:'-')+' x '+(f?(+f.x).toFixed(2):'-')+' y '+(f?(+f.y).toFixed(2):'-')+' · arrastre id '+(typeof V166D!=='undefined'?V166D.id:'-')+' · moves '+mv+'\n'
+   +'foco '+(document.activeElement?(document.activeElement.id||document.activeElement.tagName):'-')+' · inert '+[...document.querySelectorAll('[inert]')].map(e=>e.id||e.tagName).join('|')+'\n'
+   +'clases '+document.body.className+'\n'+L.join('\n');}catch(e){o='diag error '+e.message;}box.textContent=o;},200);})();
 /* pantalla de carga: el primer gesto ya enciende el sonido */
 window.addEventListener('orion:start',()=>{unlock();sound('transform');},{once:true});
 
